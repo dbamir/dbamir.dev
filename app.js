@@ -74,20 +74,24 @@
   // short windows), it's shrunk just enough to fit. Measured from layout sizes,
   // so the glide-in offsets don't count.
   //
-  // On phones and narrow windows the photo is placed like a poster (see the CSS): out of the
-  // flow, standing on the bottom edge under the text. It's sized here, in pixels, to fill the
-  // space from just under the text down to the bottom edge (between PHOTO_MIN and PHOTO_MAX,
-  // and never wider than the screen).
+  // On phones and narrow windows the photo sits centered under the text and is sized here:
+  // it gets a height in pixels that fills the space the text leaves, minus some breathing
+  // room (AIR, a share of the screen height, left empty above the text and under the photo),
+  // between PHOTO_MIN and PHOTO_MAX and never wider than the screen.
   const narrow = matchMedia('(max-width: 48rem)');
   const rem = () => parseFloat(getComputedStyle(document.documentElement).fontSize);
   const PHOTO_MIN = 7; // rem
-  const PHOTO_MAX = 26; // rem
-  const PHOTO_GAP = 1.5; // rem, between the text and the top of the photo
+  const PHOTO_MAX = 24; // rem
+  const AIR = 0.12; // of the screen height
 
   function fit() {
     for (const page of pages) {
       const parts = [...page.children];
       parts.forEach((part) => { part.style.zoom = ''; });
+      const photo = page.querySelector('.portrait');
+      const growPhoto = photo && narrow.matches;
+      if (growPhoto) page.style.setProperty('--photo-height', `${PHOTO_MIN * rem()}px`); // measure with the smallest photo
+      else page.style.removeProperty('--photo-height');
       const style = getComputedStyle(page);
       let fixed = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
       let content = 0;
@@ -95,24 +99,17 @@
         content += part.offsetHeight;
         if (!part.matches('.intro-grid, .skills-inner, .contact-inner')) fixed += parseFloat(getComputedStyle(part).marginTop) || 0;
       }
-      const scale = Math.min(1, ((page.clientHeight - fixed) / content) * 0.98);
-      if (scale < 1) parts.forEach((part) => { part.style.zoom = scale.toFixed(3); });
-
-      const photo = page.querySelector('.portrait');
-      if (!photo) continue;
-      if (!narrow.matches) {
-        page.style.removeProperty('--photo-height');
-        continue;
+      const room = (page.clientHeight - fixed) * 0.98;
+      if (growPhoto) {
+        const smallest = PHOTO_MIN * rem();
+        const spare = room - content - page.clientHeight * AIR;
+        const ratio = (photo.naturalWidth && photo.naturalHeight) ? photo.naturalWidth / photo.naturalHeight : photo.width / photo.height;
+        const height = Math.floor(Math.max(smallest, Math.min(smallest + spare, PHOTO_MAX * rem(), page.clientWidth / ratio)));
+        page.style.setProperty('--photo-height', `${height}px`);
+        content += height - smallest;
       }
-      const grid = photo.closest('.intro-grid');
-      const textBottom = grid.offsetTop + grid.offsetHeight * scale;
-      const ratio = (photo.naturalWidth && photo.naturalHeight) ? photo.naturalWidth / photo.naturalHeight : photo.width / photo.height;
-      const height = Math.max(PHOTO_MIN * rem(), Math.min(
-        page.clientHeight - textBottom - PHOTO_GAP * rem(), // from under the text to the bottom edge
-        PHOTO_MAX * rem(),
-        page.clientWidth / ratio, // never wider than the screen
-      ));
-      page.style.setProperty('--photo-height', `${Math.floor(height / scale)}px`); // the photo is inside the shrunk part
+      const scale = Math.min(1, room / content);
+      if (scale < 1) parts.forEach((part) => { part.style.zoom = scale.toFixed(3); });
     }
   }
 
