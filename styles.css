@@ -531,21 +531,24 @@ footer {
   /* Side by side, like the desktop: the name stacked word by word on the left, the photo
      next to it running to the right edge, and the role and city underneath. The text block's
      wrapper steps aside (display: contents) so its lines can sit in this grid directly. The
-     group is centered on the page by two equal empty spacers. */
+     group is centered on the page by two equal empty spacers.
+     Both sizes come straight from the screen width (no percentages of a grid column, which
+     Safari works out differently): the photo is 48vw wide, and the name's size is set so its
+     longest word fits in the rest. */
   #about .intro-grid {
     margin: 0;
-    grid-template-columns: auto 1fr;
+    grid-template-columns: 1fr auto;
     grid-template-areas: "name photo" "role role" "meta meta";
     column-gap: 0.5rem;
     row-gap: 0;
     align-items: center;
   }
   #about .intro-grid > :first-child { display: contents; }
-  #about h1 { grid-area: name; width: min-content; margin: 0; font-size: clamp(2.5rem, 12vw, 3.5rem); }
+  #about h1 { grid-area: name; width: min-content; margin: 0; font-size: min(11vw, 3.5rem); }
   #about .role { grid-area: role; margin-top: 0.25rem; } /* the photo's faded shoulders already leave a gap */
   #about .meta { grid-area: meta; }
   #about .portrait-wrap { grid-area: photo; margin-right: calc(-1 * clamp(1.25rem, 5vw, 4rem)); }
-  #about .portrait { width: 100%; height: auto; }
+  #about .portrait { width: 48vw; height: auto; }
   #about::before, #about::after { content: ""; flex: 1 1 0; }
   #about::after { order: 1; }
   #about .next { order: 2; }
