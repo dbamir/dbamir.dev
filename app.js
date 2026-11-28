@@ -73,25 +73,10 @@
   // Pages never scroll. If a page's content is taller than the screen (small phones,
   // short windows), it's shrunk just enough to fit. Measured from layout sizes,
   // so the glide-in offsets don't count.
-  //
-  // On phones and narrow windows the photo sits centered under the text and is sized here:
-  // it gets a height in pixels that fills the space the text leaves, minus some breathing
-  // room (AIR, a share of the screen height, left empty above the text and under the photo),
-  // between PHOTO_MIN and PHOTO_MAX and never wider than the screen.
-  const narrow = matchMedia('(max-width: 48rem)');
-  const rem = () => parseFloat(getComputedStyle(document.documentElement).fontSize);
-  const PHOTO_MIN = 7; // rem
-  const PHOTO_MAX = 24; // rem
-  const AIR = 0.12; // of the screen height
-
   function fit() {
     for (const page of pages) {
       const parts = [...page.children];
       parts.forEach((part) => { part.style.zoom = ''; });
-      const photo = page.querySelector('.portrait');
-      const growPhoto = photo && narrow.matches;
-      if (growPhoto) page.style.setProperty('--photo-height', `${PHOTO_MIN * rem()}px`); // measure with the smallest photo
-      else page.style.removeProperty('--photo-height');
       const style = getComputedStyle(page);
       let fixed = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
       let content = 0;
@@ -99,16 +84,7 @@
         content += part.offsetHeight;
         if (!part.matches('.intro-grid, .skills-inner, .contact-inner')) fixed += parseFloat(getComputedStyle(part).marginTop) || 0;
       }
-      const room = (page.clientHeight - fixed) * 0.98;
-      if (growPhoto) {
-        const smallest = PHOTO_MIN * rem();
-        const spare = room - content - page.clientHeight * AIR;
-        const ratio = (photo.naturalWidth && photo.naturalHeight) ? photo.naturalWidth / photo.naturalHeight : photo.width / photo.height;
-        const height = Math.floor(Math.max(smallest, Math.min(smallest + spare, PHOTO_MAX * rem(), page.clientWidth / ratio)));
-        page.style.setProperty('--photo-height', `${height}px`);
-        content += height - smallest;
-      }
-      const scale = Math.min(1, room / content);
+      const scale = Math.min(1, ((page.clientHeight - fixed) / content) * 0.98);
       if (scale < 1) parts.forEach((part) => { part.style.zoom = scale.toFixed(3); });
     }
   }

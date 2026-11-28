@@ -528,17 +528,27 @@ footer {
 @media (max-width: 48rem) {
   .dots { display: none; } /* on phones you swipe; the dots would sit on top of the text */
   .intro-grid { grid-template-columns: 1fr; gap: 0.75rem; }
-  /* The name and details, then the portrait centered under them, as one group centered on
-     the page with some air above and below. app.js (fit) gives the photo a height in pixels
-     that fills the space the text leaves (a plain pixel height keeps its proportions in every
-     browser), so the page still fits without being shrunk (Safari makes shrunk content jump
-     once it lands). The two empty spacers share the leftover air equally. */
-  #about .intro-grid { margin: 0; gap: 1.25rem; }
+  /* Side by side, like the desktop: the name stacked word by word on the left, the photo
+     next to it running to the right edge, and the role and city underneath. The text block's
+     wrapper steps aside (display: contents) so its lines can sit in this grid directly. The
+     group is centered on the page by two equal empty spacers. */
+  #about .intro-grid {
+    margin: 0;
+    grid-template-columns: auto 1fr;
+    grid-template-areas: "name photo" "role role" "meta meta";
+    column-gap: 0.5rem;
+    row-gap: 0;
+    align-items: center;
+  }
+  #about .intro-grid > :first-child { display: contents; }
+  #about h1 { grid-area: name; width: min-content; margin: 0; font-size: clamp(2.5rem, 12vw, 3.5rem); }
+  #about .role { grid-area: role; margin-top: 0.25rem; } /* the photo's faded shoulders already leave a gap */
+  #about .meta { grid-area: meta; }
+  #about .portrait-wrap { grid-area: photo; margin-right: calc(-1 * clamp(1.25rem, 5vw, 4rem)); }
+  #about .portrait { width: 100%; height: auto; }
   #about::before, #about::after { content: ""; flex: 1 1 0; }
   #about::after { order: 1; }
   #about .next { order: 2; }
-  #about .portrait-wrap { justify-self: center; }
-  .portrait { width: auto; height: var(--photo-height, 18rem); }
   .role { text-wrap: balance; } /* two even lines instead of one word left alone */
   h1 { font-size: clamp(2.25rem, 10vw, 3rem); margin-bottom: 0.75rem; }
   .role { font-size: 1rem; }
