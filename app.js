@@ -80,7 +80,7 @@
   const narrow = matchMedia('(max-width: 48rem)');
   const rem = () => parseFloat(getComputedStyle(document.documentElement).fontSize);
   const PHOTO_MIN = 7; // rem
-  const PHOTO_MAX = 21; // rem
+  const PHOTO_MAX = 24; // rem
 
   function fit() {
     for (const page of pages) {
@@ -95,7 +95,7 @@
       let content = 0;
       for (const part of parts) {
         content += part.offsetHeight;
-        if (!part.matches('.intro-grid, .contact-inner')) fixed += parseFloat(getComputedStyle(part).marginTop) || 0;
+        if (!part.matches('.intro-grid, .skills-inner, .contact-inner')) fixed += parseFloat(getComputedStyle(part).marginTop) || 0;
       }
       const room = (page.clientHeight - fixed) * 0.98;
       if (growPhoto) {

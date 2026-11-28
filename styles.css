@@ -121,7 +121,9 @@ h1 {
 }
 .role { margin: 0; font-size: clamp(1.15rem, 2vw, 1.5rem); }
 .meta { margin: 0.5rem 0 0; color: var(--muted); font: 1rem var(--mono); }
-.skills-block { margin-top: clamp(1.5rem, 6svh, 3.5rem); max-width: 36rem; }
+
+/* Page 2: skills */
+.skills-inner { width: 100%; max-width: 44rem; margin: auto; }
 .skills { margin: 0; }
 .skills div {
   display: grid;
@@ -193,16 +195,17 @@ h1 {
   50% { transform: translateY(0.4rem); }
 }
 
-/* Page 2: contact terminal */
-.contact-inner { width: 100%; max-width: 50rem; margin: auto; }
-/* The page title, styled like the name on page 1 (bold, tight) but smaller */
-.contact-inner > .label {
+/* Page titles (Skills, Contact), styled like the name on page 1 (bold, tight) but smaller */
+.label.page-title {
   margin-bottom: 1.25rem;
   color: var(--fg);
   font: 700 clamp(2rem, 5vw, 3rem)/1.05 system-ui, -apple-system, "Segoe UI", sans-serif;
   letter-spacing: -0.03em;
   text-transform: none;
 }
+
+/* Page 3: contact terminal */
+.contact-inner { width: 100%; max-width: 50rem; margin: auto; }
 .term {
   border: 1px solid var(--line);
   border-radius: 12px;
@@ -533,7 +536,6 @@ footer {
   .portrait { width: auto; height: var(--photo-height, 9rem); }
   h1 { font-size: clamp(2.25rem, 10vw, 3rem); margin-bottom: 0.75rem; }
   .role { font-size: 1rem; }
-  .skills-block { margin-top: 1rem; }
   .label { margin-bottom: 0.6rem; }
   .page { padding-top: 1.5rem; }
   .next { margin-top: 0.75rem; }
@@ -552,7 +554,6 @@ footer {
 @media (max-width: 48rem) and (max-height: 620px) {
   h1 { font-size: 2.1rem; }
   .role { font-size: 1rem; }
-  .skills-block { margin-top: 1rem; }
   .label { margin-bottom: 0.6rem; }
   .term-out { height: clamp(6.5rem, 26svh, 12rem); }
 }
