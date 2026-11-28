@@ -7,7 +7,9 @@
   <meta name="description" content="Amir Arsalan Pajouhi, Computer Engineering student at Fenerbahçe University in Istanbul.">
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
-  <link rel="preload" href="amir.png" as="image" fetchpriority="high">
+  <!-- The photo has a tighter cutout for the light theme, where a dark edge would show. Each theme preloads only its own. -->
+  <link rel="preload" href="amir-light.png" as="image" fetchpriority="high" media="(prefers-color-scheme: light)">
+  <link rel="preload" href="amir.png" as="image" fetchpriority="high" media="(prefers-color-scheme: dark)">
   <script src="boot.js"></script>
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -32,7 +34,10 @@
             </div>
           </div>
           <div class="portrait-wrap reveal i1">
-            <img class="portrait" src="amir.png" width="560" height="632" fetchpriority="high" alt="Portrait of Amir Arsalan Pajouhi">
+            <picture>
+              <source srcset="amir-light.png" media="(prefers-color-scheme: light)" width="560" height="630">
+              <img class="portrait" src="amir.png" width="560" height="632" fetchpriority="high" alt="Portrait of Amir Arsalan Pajouhi">
+            </picture>
           </div>
         </div>
         <a class="next reveal i4" href="#contact">contact<span aria-hidden="true">↓</span></a>
