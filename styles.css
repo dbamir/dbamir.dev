@@ -376,6 +376,12 @@ footer {
   0%, 100% { transform: translate3d(0, 0, 0); }
   50% { transform: translate3d(0, 9px, 0); }
 }
+/* After dropping in from above (coming back from the contact page), it starts by rising instead */
+.portrait-wrap.is-floating.float-rise .portrait { animation-name: float-rise; }
+@keyframes float-rise {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -9px, 0); }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .portrait-wrap.is-floating .portrait { animation: none; }

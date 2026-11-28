@@ -242,21 +242,32 @@
   }
 
   // Once the photo has fully glided in, it starts floating gently (.is-floating in the CSS).
-  // It only stops after its page has slid off screen, so the float never overlaps the
-  // glide-in and its start and stop are never seen. Not with Reduce Motion (there's no glide
-  // to wait for), nor when the page had to be shrunk to fit: Safari mis-draws moving things
-  // inside shrunk content.
+  // The float turns back from the way the photo came in: after rising into place (page load)
+  // it starts by sinking; after dropping into place (coming back from the contact page) it
+  // starts by rising (.float-rise). It only stops after its page has slid off screen, so the
+  // float never overlaps the glide-in and its start and stop are never seen. Not with Reduce
+  // Motion (there's no glide to wait for), nor when the page had to be shrunk to fit: Safari
+  // mis-draws moving things inside shrunk content.
   if (photoBox) {
     const aboutPage = photoBox.closest('.page');
+    let droppedIn = false;
+    photoBox.addEventListener('transitionrun', (event) => {
+      if (event.target !== photoBox || event.propertyName !== 'transform' || !aboutPage.classList.contains('is-active')) return;
+      // Where the glide starts: above its spot (negative) means it's dropping in.
+      droppedIn = new DOMMatrixReadOnly(getComputedStyle(photoBox).transform).m42 < 0;
+    });
     photoBox.addEventListener('transitionend', (event) => {
       if (event.target !== photoBox || event.propertyName !== 'transform') return;
       const arrived = aboutPage.classList.contains('is-active') && photoBox.classList.contains('is-loaded');
       const shrunk = Boolean(photoBox.closest('.intro-grid').style.zoom);
-      if (arrived && !shrunk && !window.crashed) photoBox.classList.add('is-floating');
+      if (arrived && !shrunk && !window.crashed) {
+        photoBox.classList.toggle('float-rise', droppedIn);
+        photoBox.classList.add('is-floating');
+      }
     });
     aboutPage.addEventListener('transitionend', (event) => {
       if (event.target === aboutPage && event.propertyName === 'transform' && !aboutPage.classList.contains('is-active')) {
-        photoBox.classList.remove('is-floating');
+        photoBox.classList.remove('is-floating', 'float-rise');
       }
     });
   }
