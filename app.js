@@ -77,6 +77,8 @@
     for (const page of pages) {
       const parts = [...page.children];
       parts.forEach((part) => { part.style.zoom = ''; });
+      // Parts that stretch to fill the page (the phone photo) are measured at their smallest.
+      page.classList.add('is-measuring');
       const style = getComputedStyle(page);
       let fixed = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
       let content = 0;
@@ -84,6 +86,7 @@
         content += part.offsetHeight;
         if (!part.matches('.intro-grid, .contact-inner')) fixed += parseFloat(getComputedStyle(part).marginTop) || 0;
       }
+      page.classList.remove('is-measuring');
       const scale = Math.min(1, ((page.clientHeight - fixed) / content) * 0.98);
       if (scale < 1) parts.forEach((part) => { part.style.zoom = scale.toFixed(3); });
     }

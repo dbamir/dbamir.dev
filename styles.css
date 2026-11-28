@@ -347,7 +347,9 @@ footer {
   opacity: 0;
   /* Leaving content drifts the same way the pages move (set by the script), never against it. */
   transform: translate3d(0, var(--shift, 2.25rem), 0);
-  transition: opacity 0.45s ease, transform 0.6s var(--ease-out);
+  /* Leaving, it follows the page's own slow-start curve (app.js EASE), so the text never
+     slides off its page before the page itself starts moving. */
+  transition: opacity 0.6s cubic-bezier(0.65, 0, 0.35, 1), transform 0.8s cubic-bezier(0.65, 0, 0.35, 1);
   /* Each block is drawn once and moved as one solid piece, so text inside it
      (like the terminal's) never shifts against its box or snaps when it lands. */
   will-change: transform, opacity;
@@ -523,18 +525,16 @@ footer {
 @media (max-width: 48rem) {
   .dots { display: none; } /* on phones you swipe; the dots would sit on top of the text */
   .intro-grid { grid-template-columns: 1fr; gap: 0.75rem; }
-  /* The photo sits on top, sized by the screen's height (bigger on taller screens), and the
-     name overlaps its faded shirt, like a headline over a magazine portrait. That way a big
-     photo costs little height, and the page still fits without fit() shrinking it: Safari
-     makes shrunk content jump once when it finishes gliding in. */
-  .portrait-wrap {
-    --photo: min(64vw, 30svh);
-    order: -1;
-    justify-self: end;
-    margin-bottom: calc(var(--photo) * -0.38);
-  }
-  .portrait { width: var(--photo); }
-  .intro-grid > :first-child { position: relative; z-index: 1; } /* the text stays above the photo */
+  /* The photo sits above the name on the left and grows to fill all the height the text
+     leaves free, so it's as big as the screen allows while the page still fits without
+     fit() shrinking it (Safari makes shrunk content jump once when it finishes gliding in).
+     While fit() measures (.is-measuring), the photo counts at its smallest size. */
+  #about .intro-grid { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; margin: 0; }
+  .portrait-wrap { order: -1; flex: 1 1 0; min-height: 0; max-height: 21rem; align-self: flex-start; }
+  .portrait-wrap > picture { display: block; height: 100%; }
+  .portrait { width: auto; height: 100%; max-width: 100%; }
+  #about.is-measuring .intro-grid { flex: none; }
+  #about.is-measuring .portrait-wrap { flex: none; height: 7rem; }
   h1 { font-size: clamp(2.25rem, 10vw, 3rem); margin-bottom: 0.75rem; }
   .role { font-size: 1rem; }
   .skills-block { margin-top: 1rem; }
@@ -554,7 +554,6 @@ footer {
 }
 /* Small phones */
 @media (max-width: 48rem) and (max-height: 620px) {
-  .portrait-wrap { --photo: 27svh; }
   h1 { font-size: 2.1rem; }
   .role { font-size: 1rem; }
   .skills-block { margin-top: 1rem; }
