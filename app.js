@@ -80,7 +80,7 @@
   const narrow = matchMedia('(max-width: 48rem)');
   const rem = () => parseFloat(getComputedStyle(document.documentElement).fontSize);
   const PHOTO_MIN = 7; // rem
-  const PHOTO_MAX = 24; // rem
+  const PHOTO_MAX = 16; // rem
 
   function fit() {
     for (const page of pages) {
