@@ -73,12 +73,23 @@
   // Pages never scroll. If a page's content is taller than the screen (small phones,
   // short windows), it's shrunk just enough to fit. Measured from layout sizes,
   // so the glide-in offsets don't count.
+  //
+  // On phones and narrow windows the photo sits above the name and is sized here: it gets
+  // a height in pixels that fills the space the text leaves free (between PHOTO_MIN and
+  // PHOTO_MAX, and never wider than the column), so it's as big as the screen allows.
+  const narrow = matchMedia('(max-width: 48rem)');
+  const rem = () => parseFloat(getComputedStyle(document.documentElement).fontSize);
+  const PHOTO_MIN = 7; // rem
+  const PHOTO_MAX = 21; // rem
+
   function fit() {
     for (const page of pages) {
       const parts = [...page.children];
       parts.forEach((part) => { part.style.zoom = ''; });
-      // Parts that stretch to fill the page (the phone photo) are measured at their smallest.
-      page.classList.add('is-measuring');
+      const photo = page.querySelector('.portrait');
+      const growPhoto = photo && narrow.matches;
+      if (growPhoto) page.style.setProperty('--photo-height', `${PHOTO_MIN * rem()}px`); // measure with the smallest photo
+      else page.style.removeProperty('--photo-height');
       const style = getComputedStyle(page);
       let fixed = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
       let content = 0;
@@ -86,8 +97,16 @@
         content += part.offsetHeight;
         if (!part.matches('.intro-grid, .contact-inner')) fixed += parseFloat(getComputedStyle(part).marginTop) || 0;
       }
-      page.classList.remove('is-measuring');
-      const scale = Math.min(1, ((page.clientHeight - fixed) / content) * 0.98);
+      const room = (page.clientHeight - fixed) * 0.98;
+      if (growPhoto) {
+        const smallest = PHOTO_MIN * rem();
+        const ratio = (photo.naturalWidth && photo.naturalHeight) ? photo.naturalWidth / photo.naturalHeight : photo.width / photo.height;
+        const widest = photo.closest('.intro-grid').clientWidth / ratio; // never wider than the column
+        const height = Math.max(smallest, Math.min(smallest + (room - content), PHOTO_MAX * rem(), widest));
+        page.style.setProperty('--photo-height', `${Math.floor(height)}px`);
+        content += Math.floor(height) - smallest;
+      }
+      const scale = Math.min(1, room / content);
       if (scale < 1) parts.forEach((part) => { part.style.zoom = scale.toFixed(3); });
     }
   }

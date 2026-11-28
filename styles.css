@@ -525,16 +525,12 @@ footer {
 @media (max-width: 48rem) {
   .dots { display: none; } /* on phones you swipe; the dots would sit on top of the text */
   .intro-grid { grid-template-columns: 1fr; gap: 0.75rem; }
-  /* The photo sits above the name on the left and grows to fill all the height the text
-     leaves free, so it's as big as the screen allows while the page still fits without
-     fit() shrinking it (Safari makes shrunk content jump once when it finishes gliding in).
-     While fit() measures (.is-measuring), the photo counts at its smallest size. */
-  #about .intro-grid { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; margin: 0; }
-  .portrait-wrap { order: -1; flex: 1 1 0; min-height: 0; max-height: 21rem; align-self: flex-start; }
-  .portrait-wrap > picture { display: block; height: 100%; }
-  .portrait { width: auto; height: 100%; max-width: 100%; }
-  #about.is-measuring .intro-grid { flex: none; }
-  #about.is-measuring .portrait-wrap { flex: none; height: 7rem; }
+  /* The photo sits above the name on the left. app.js (fit) gives it a height in pixels that
+     fills the space the text leaves free, so it's as big as the screen allows while the page
+     still fits without being shrunk (Safari makes shrunk content jump once when it finishes
+     gliding in). A plain pixel height keeps the photo's proportions in every browser. */
+  .portrait-wrap { order: -1; }
+  .portrait { width: auto; height: var(--photo-height, 9rem); }
   h1 { font-size: clamp(2.25rem, 10vw, 3rem); margin-bottom: 0.75rem; }
   .role { font-size: 1rem; }
   .skills-block { margin-top: 1rem; }
