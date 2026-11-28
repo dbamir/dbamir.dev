@@ -534,6 +534,8 @@ footer {
      gliding in). A plain pixel height keeps the photo's proportions in every browser. */
   .portrait-wrap { order: -1; }
   .portrait { width: auto; height: var(--photo-height, 9rem); }
+  #about .intro-grid { justify-items: center; text-align: center; } /* photo, name, role and city all centered */
+  .role { text-wrap: balance; } /* two even lines instead of one word left alone */
   h1 { font-size: clamp(2.25rem, 10vw, 3rem); margin-bottom: 0.75rem; }
   .role { font-size: 1rem; }
   .label { margin-bottom: 0.6rem; }
