@@ -122,19 +122,19 @@ h1 {
 .role { margin: 0; font-size: clamp(1.15rem, 2vw, 1.5rem); }
 .meta { margin: 0.5rem 0 0; color: var(--muted); font: 1rem var(--mono); }
 
-/* Page 2: skills */
-.skills-inner { width: 100%; max-width: 44rem; margin: auto; }
+/* Page 2: skills. Same width as the contact page, so the two titles line up. */
+.skills-inner { width: 100%; max-width: 50rem; margin: auto; }
 .skills { margin: 0; }
 .skills div {
   display: grid;
-  grid-template-columns: 7rem 1fr;
-  gap: 1rem;
-  padding: 0.9rem 0;
+  grid-template-columns: 8rem 1fr;
+  gap: 1.25rem;
+  padding: 1.15rem 0;
   border-top: 1px solid var(--line);
-  font-size: 1.125rem;
+  font-size: 1.375rem;
 }
 .skills div:last-child { border-bottom: 1px solid var(--line); }
-.skills dt { color: var(--muted); font: 0.9375rem/1.95 var(--mono); }
+.skills dt { color: var(--muted); font: 1.0625rem/2.05 var(--mono); }
 /* Each skill sits before a "·". When a row wraps, the list is pulled left by one
    dot's width and the overflow is cut off, so no line ever starts with a stray dot,
    and a skill name never breaks across two lines. */
@@ -534,7 +534,15 @@ footer {
      gliding in). A plain pixel height keeps the photo's proportions in every browser. */
   .portrait-wrap { order: -1; }
   .portrait { width: auto; height: var(--photo-height, 9rem); }
-  #about .intro-grid { justify-items: center; text-align: center; } /* photo, name, role and city all centered */
+  #about .portrait-wrap { justify-self: center; } /* the photo is centered; the text stays left-aligned */
+  /* The photo and text sit a third of the way down the free space instead of in the middle:
+     two empty spacers share it 1 to 2, above and below. They're not real elements, so
+     fit() still measures only the content. */
+  #about .intro-grid { margin: 0; }
+  #about::before, #about::after { content: ""; }
+  #about::before { flex: 1 1 0; }
+  #about::after { flex: 2 1 0; order: 1; }
+  #about .next { order: 2; }
   .role { text-wrap: balance; } /* two even lines instead of one word left alone */
   h1 { font-size: clamp(2.25rem, 10vw, 3rem); margin-bottom: 0.75rem; }
   .role { font-size: 1rem; }
@@ -542,7 +550,7 @@ footer {
   .page { padding-top: 1.5rem; }
   .next { margin-top: 0.75rem; }
   .skills div { font-size: 0.875rem; grid-template-columns: 4.75rem 1fr; gap: 0.75rem; padding: 0.3rem 0; }
-  .skills dt { font-size: 0.8125rem; }
+  .skills dt { font-size: 0.8125rem; line-height: 1.95; }
   .term { font-size: 0.875rem; }
   .term-in input { font-size: 16px; }
   .term-out { height: clamp(7rem, 30svh, 16rem); padding: 0.9rem 1rem 0; }
