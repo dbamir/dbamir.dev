@@ -56,36 +56,6 @@
   setInterval(tick, 5000);
 })();
 
-// Skills map: pointing at a line, a station or the key keeps that line and fades the others.
-// Tapping a line in the key keeps it lit until it's tapped again.
-(() => {
-  const map = document.querySelector('.map');
-  const parts = [...map.querySelectorAll('.ln, .st, .key button')];
-  const buttons = [...map.querySelectorAll('.key button')];
-  const names = buttons.map((button) => button.dataset.line);
-  let kept = null;
-
-  function light(lines) {
-    for (const part of parts) part.classList.toggle('off', lines.length > 0 && !lines.some((name) => part.classList.contains(name)));
-  }
-  const reset = () => light(kept ? [kept] : []);
-
-  map.addEventListener('pointerover', (event) => {
-    if (event.pointerType !== 'mouse') return;
-    const part = event.target.closest('.ln, .st, .key button');
-    if (part) light(names.filter((name) => part.classList.contains(name)));
-    else reset();
-  });
-  map.addEventListener('pointerleave', reset);
-  for (const button of buttons) {
-    button.addEventListener('click', () => {
-      kept = kept === button.dataset.line ? null : button.dataset.line;
-      buttons.forEach((other) => other.setAttribute('aria-pressed', String(other.dataset.line === kept)));
-      reset();
-    });
-  }
-})();
-
 // Page transitions: every move between pages plays the same smooth, fully controlled
 // animation, whether it comes from a mouse wheel, trackpad, swipe, key, link or page dot.
 // Nothing can be dragged or scrolled by hand.

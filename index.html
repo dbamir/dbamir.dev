@@ -38,80 +38,40 @@
             </picture>
           </div>
         </div>
-        <a class="next reveal i3" href="#skills">next stop: skills<span aria-hidden="true">↓</span></a>
+        <a class="next reveal i3" href="#skills">skills<span aria-hidden="true">↓</span></a>
       </section>
 
       <section class="page" id="skills" aria-labelledby="skills-title">
         <div class="skills-inner">
-          <h2 class="label page-title reveal i0" id="skills-title">Skills</h2>
-          <!-- The skills as a metro map: every group is a line, every skill a station, and lines cross where the
-               skills meet in real work. Drawn twice, wide for computers and tall for phones. The list is for screen readers. -->
-          <dl class="sr-only">
-            <dt>Backend</dt><dd>Java, Spring Boot, Spring Security, REST APIs</dd>
-            <dt>Database</dt><dd>MySQL, PostgreSQL, Spring Data JPA, Hibernate</dd>
-            <dt>Testing</dt><dd>JUnit, Mockito</dd>
-            <dt>Tools</dt><dd>Git, GitHub, Docker, CI/CD, Maven, Postman, Linux</dd>
-          </dl>
-          <div class="map reveal i1">
-            <svg class="wide" viewBox="0 0 1000 456" aria-hidden="true">
-              <g class="ln backend i0"><path pathLength="1" d="M11 270L989 270"/></g>
-              <g class="ln database i1"><path pathLength="1" d="M330 270L451.6 391.6Q470 410 496 410L989 410"/></g>
-              <g class="ln testing i2"><path pathLength="1" d="M11 270L112.6 168.4Q131 150 157 150L374 150Q400 150 418.4 131.6L500 50"/></g>
-              <g class="ln tools i3"><path pathLength="1" d="M11 50L903 50Q929 50 947.4 68.4L970.6 91.6Q989 110 989 136L989 270"/></g>
-              <g class="stations">
-                <g class="st backend testing hub"><circle cx="11" cy="270" r="11"/><text x="0" y="306" class="s">Java</text></g>
-                <g class="st backend database hub"><circle cx="330" cy="270" r="11"/><text x="330" y="245">Spring Boot</text></g>
-                <g class="st backend"><circle cx="650" cy="270" r="8"/><text x="650" y="304">Spring Security</text></g>
-                <g class="st backend tools hub"><circle cx="989" cy="270" r="11"/><text x="1000" y="306" class="e">REST APIs</text></g>
-                <g class="st database"><circle cx="545" cy="410" r="8"/><text x="545" y="444">Spring Data JPA</text></g>
-                <g class="st database"><circle cx="710" cy="410" r="8"/><text x="710" y="444">Hibernate</text></g>
-                <g class="st database"><circle cx="850" cy="410" r="8"/><text x="850" y="444">PostgreSQL</text></g>
-                <g class="st database"><circle cx="989" cy="410" r="8"/><text x="1000" y="444" class="e">MySQL</text></g>
-                <g class="st testing"><circle cx="215" cy="150" r="8"/><text x="215" y="184">JUnit</text></g>
-                <g class="st testing"><circle cx="345" cy="150" r="8"/><text x="345" y="184">Mockito</text></g>
-                <g class="st tools"><circle cx="11" cy="50" r="8"/><text x="0" y="24" class="s">Git</text></g>
-                <g class="st tools"><circle cx="260" cy="50" r="8"/><text x="260" y="24">GitHub</text></g>
-                <g class="st testing tools hub"><circle cx="500" cy="50" r="11"/><text x="500" y="24">CI/CD</text></g>
-                <g class="st tools"><circle cx="622" cy="50" r="8"/><text x="622" y="24">Maven</text></g>
-                <g class="st tools"><circle cx="740" cy="50" r="8"/><text x="740" y="24">Docker</text></g>
-                <g class="st tools"><circle cx="852" cy="50" r="8"/><text x="852" y="24">Linux</text></g>
-                <g class="st tools"><circle cx="989" cy="175" r="8"/><text x="967" y="181" class="e">Postman</text></g>
-              </g>
-            </svg>
-            <svg class="tall" viewBox="0 0 350 414" aria-hidden="true">
-              <g class="ln backend i0"><path pathLength="1" d="M10 232L340 232"/></g>
-              <g class="ln database i1"><path pathLength="1" d="M104 232L104 404"/></g>
-              <g class="ln testing i2"><path pathLength="1" d="M10 232L10 186Q10 170 21.3 158.7L146 34"/></g>
-              <g class="ln tools i3"><path pathLength="1" d="M10 34L282 34Q298 34 309.3 45.3L328.7 64.7Q340 76 340 92L340 232"/></g>
-              <g class="stations">
-                <g class="st backend testing hub"><circle cx="10" cy="232" r="8"/><text x="0" y="257" class="s">Java</text></g>
-                <g class="st backend database hub"><circle cx="104" cy="232" r="8"/><text x="104" y="214">Spring Boot</text></g>
-                <g class="st backend"><circle cx="220" cy="232" r="5.5"/><text x="220" y="214">Spring Security</text></g>
-                <g class="st backend tools hub"><circle cx="340" cy="232" r="8"/><text x="350" y="257" class="e">REST APIs</text></g>
-                <g class="st database"><circle cx="104" cy="281" r="5.5"/><text x="120" y="286" class="s">Spring Data JPA</text></g>
-                <g class="st database"><circle cx="104" cy="322" r="5.5"/><text x="120" y="327" class="s">Hibernate</text></g>
-                <g class="st database"><circle cx="104" cy="363" r="5.5"/><text x="120" y="368" class="s">PostgreSQL</text></g>
-                <g class="st database"><circle cx="104" cy="404" r="5.5"/><text x="120" y="409" class="s">MySQL</text></g>
-                <g class="st testing"><circle cx="10" cy="186" r="5.5"/><text x="26" y="191" class="s">JUnit</text></g>
-                <g class="st testing"><circle cx="78" cy="102" r="5.5"/><text x="93" y="112" class="s">Mockito</text></g>
-                <g class="st tools"><circle cx="10" cy="34" r="5.5"/><text x="0" y="16" class="s">Git</text></g>
-                <g class="st tools"><circle cx="76" cy="34" r="5.5"/><text x="76" y="16">GitHub</text></g>
-                <g class="st testing tools hub"><circle cx="146" cy="34" r="8"/><text x="146" y="16">CI/CD</text></g>
-                <g class="st tools"><circle cx="212" cy="34" r="5.5"/><text x="212" y="16">Maven</text></g>
-                <g class="st tools"><circle cx="276" cy="34" r="5.5"/><text x="276" y="16">Docker</text></g>
-                <g class="st tools"><circle cx="340" cy="116" r="5.5"/><text x="325" y="121" class="e">Linux</text></g>
-                <g class="st tools"><circle cx="340" cy="166" r="5.5"/><text x="325" y="171" class="e">Postman</text></g>
-              </g>
-            </svg>
-            <div class="key" role="group" aria-label="Highlight a line on the map">
-              <button type="button" class="backend" data-line="backend" aria-pressed="false">backend</button>
-              <button type="button" class="database" data-line="database" aria-pressed="false">database</button>
-              <button type="button" class="testing" data-line="testing" aria-pressed="false">testing</button>
-              <button type="button" class="tools" data-line="tools" aria-pressed="false">tools</button>
-            </div>
+          <div>
+            <h2 class="label page-title reveal i0" id="skills-title">Skills</h2>
+            <p class="meta reveal i1">my stack, literally</p>
+          </div>
+          <!-- The tech stack as a real stack of books, foundations at the bottom. Sizes and colors are in styles.css, in this order. -->
+          <div class="pile reveal i1">
+            <svg class="cup" viewBox="0 0 64 60" aria-hidden="true"><path class="steam" d="M20 16c-4-5 4-7 0-13M32 16c-4-5 4-7 0-13"/><path class="handle" d="M44 28h5a7 7 0 0 1 0 15h-6"/><path d="M6 23h40v17a15 15 0 0 1-15 15H21A15 15 0 0 1 6 40z"/><path d="M2 57h48v3H2z"/></svg>
+            <ul class="stack">
+              <li class="testing"><b>JUnit</b><i>testing</i></li>
+              <li class="testing"><b>Mockito</b><i>testing</i></li>
+              <li class="backend"><b>REST APIs</b><i>backend</i></li>
+              <li class="backend"><b>Spring Security</b><i>backend</i></li>
+              <li class="backend"><b>Spring Boot</b><i>backend</i></li>
+              <li class="backend"><b>Java</b><i>backend</i></li>
+              <li class="database"><b>Spring Data JPA</b><i>database</i></li>
+              <li class="database"><b>Hibernate</b><i>database</i></li>
+              <li class="database"><b>PostgreSQL</b><i>database</i></li>
+              <li class="database"><b>MySQL</b><i>database</i></li>
+              <li class="tools"><b>Postman</b><i>tools</i></li>
+              <li class="tools"><b>Maven</b><i>tools</i></li>
+              <li class="tools"><b>GitHub</b><i>tools</i></li>
+              <li class="tools"><b>Git</b><i>tools</i></li>
+              <li class="tools"><b>CI/CD</b><i>tools</i></li>
+              <li class="tools"><b>Docker</b><i>tools</i></li>
+              <li class="tools"><b>Linux</b><i>tools</i></li>
+            </ul>
           </div>
         </div>
-        <a class="next reveal i3" href="#contact">last stop: contact<span aria-hidden="true">↓</span></a>
+        <a class="next reveal i3" href="#contact">contact<span aria-hidden="true">↓</span></a>
       </section>
 
       <section class="page" id="contact" aria-labelledby="contact-title">
