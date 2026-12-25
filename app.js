@@ -45,7 +45,7 @@
 })();
 
 // First page: the description types itself out as fast as I really type, once per visit.
-// The speed, accuracy and time are from my fastest test on Monkeytype, so they update by themselves
+// The speed and accuracy are from my best 1-minute test on Monkeytype, so they update by themselves
 // after a new record. If Monkeytype can't be reached, the numbers in the HTML are used. With Reduce
 // Motion, the description is simply there.
 (() => {
@@ -59,14 +59,11 @@
   fetch(PROFILE, { credentials: 'omit', referrerPolicy: 'no-referrer' })
     .then((answer) => answer.json())
     .then(({ data }) => {
-      const tests = Object.entries(data.personalBests.time) // one list of records per test length
-        .flatMap(([seconds, records]) => records.map(({ wpm, acc }) => ({ seconds, wpm, acc })));
-      const best = tests.reduce((a, b) => (b.wpm > a.wpm ? b : a));
-      if (!(best.wpm >= 20 && best.wpm <= 300 && best.acc > 0 && best.acc <= 100 && best.seconds > 0)) return;
+      const best = data.personalBests.time['60'].reduce((a, b) => (b.wpm > a.wpm ? b : a));
+      if (!(best.wpm >= 20 && best.wpm <= 300 && best.acc > 0 && best.acc <= 100)) return;
       speed = best.wpm;
       write('wpm', best.wpm);
       write('accuracy', best.acc);
-      write('seconds', best.seconds);
     })
     .catch(() => {}); // keep the numbers we have
 

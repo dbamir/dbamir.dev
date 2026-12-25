@@ -115,10 +115,8 @@ h1 {
 /* How fast that was. Always one line: where there's less room, the wording is shorter. */
 .speed { margin-top: 0.25rem; }
 .speed b { color: var(--fg); font-weight: inherit; }
-.narrow { display: none; }
 @media (max-width: 60rem) {
   .wide { display: none; }
-  .narrow { display: inline; }
 }
 
 /* Page 2: every skill in one wall of big type */
