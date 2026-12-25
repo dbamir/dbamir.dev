@@ -155,11 +155,16 @@
   const height = () => deck.clientHeight;
   const clamp = (i) => Math.max(0, Math.min(pages.length - 1, i));
 
-  // Each page is placed in whole screen-heights (percentages) relative to the current one,
+  // The pages are stacked below each other in one long strip, and only the strip moves: a single
+  // animation, so the pages can't drift apart. It moves in whole screen-heights (percentages),
   // so it always lines up exactly, even when a phone changes the screen size by itself.
+  pages.forEach((page, i) => {
+    page.style.top = `${i * 100}%`;
+    page.style.bottom = `${i * -100}%`;
+  });
   function place() {
+    track.style.transform = `translate3d(0, ${index * -100}%, 0)`;
     pages.forEach((page, i) => {
-      page.style.transform = `translate3d(0, ${(i - index) * 100}%, 0)`;
       // Content always travels the same way as its page: pages below wait with their content
       // a bit lower, so it rises into place; pages above wait with it a bit higher.
       if (i !== index) page.style.setProperty('--shift', i < index ? '-2.25rem' : '2.25rem');
@@ -167,7 +172,7 @@
   }
 
   function setTransition(value) {
-    pages.forEach((page) => { page.style.transition = value; });
+    track.style.transition = value;
   }
 
   function markActive() {
@@ -202,12 +207,19 @@
     const focused = document.activeElement;
     const focusedPage = focused && focused.closest('.page');
     if (focusedPage && focusedPage !== pages[index]) focused.blur();
-    const url = index === 0 ? location.pathname + location.search : '#' + pages[index].id;
-    history.replaceState(null, '', url);
-    setTimeout(land, duration + 30); // a hair later than the slide, which starts on the next frame
+    if (duration) landing = setTimeout(land, duration + 250); // in case the browser never says it's done
+    else land();
   }
+  let landing = 0;
+  track.addEventListener('transitionend', (event) => {
+    if (event.target === track && event.propertyName === 'transform' && moving) land();
+  });
   function land() {
+    clearTimeout(landing);
     moving = false;
+    // The address changes once everything stands still: Safari redraws its address bar for it.
+    const url = index === 0 ? location.pathname + location.search : '#' + pages[index].id;
+    try { history.replaceState(null, '', url); } catch {} // Safari refuses after 100 changes in 30 s
     const next = queued;
     queued = null;
     if (next !== null && next !== index) go(next);
@@ -216,22 +228,23 @@
   // One page down (1) or up (-1), counted from where the pages are already heading.
   const step = (direction) => go((queued ?? index) + direction);
 
-  // Pages never scroll. If a page's content is taller than the screen (small phones,
-  // short windows), it's shrunk just enough to fit. Measured from layout sizes,
+  // Pages never scroll. If a page's content is taller than the screen (very short windows), the
+  // page is laid out on a bigger sheet that's scaled down to the screen. Not with CSS zoom:
+  // Safari makes zoomed content jump when it finishes gliding in. Measured from layout sizes,
   // so the glide-in offsets don't count.
   function fit() {
     for (const page of pages) {
-      const parts = [...page.children];
-      parts.forEach((part) => { part.style.zoom = ''; });
+      page.style.width = page.style.height = page.style.transform = '';
       const style = getComputedStyle(page);
-      let fixed = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
-      let content = 0;
-      for (const part of parts) {
-        content += part.offsetHeight;
-        if (!part.matches('.intro-grid, .skills-inner, .contact-inner')) fixed += parseFloat(getComputedStyle(part).marginTop) || 0;
+      let needed = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+      for (const part of page.children) {
+        needed += part.offsetHeight;
+        if (!part.matches('.intro-grid, .skills-inner, .contact-inner')) needed += parseFloat(getComputedStyle(part).marginTop) || 0;
       }
-      const scale = Math.min(1, ((page.clientHeight - fixed) / content) * 0.98);
-      if (scale < 1) parts.forEach((part) => { part.style.zoom = scale.toFixed(3); });
+      const scale = Math.floor((page.clientHeight / needed) * 1000) / 1000;
+      if (scale >= 1) continue;
+      page.style.width = page.style.height = `${100 / scale}%`;
+      page.style.transform = `scale(${scale})`;
     }
   }
 
@@ -404,16 +417,14 @@
     photoBox.addEventListener('transitionend', (event) => {
       if (event.target !== photoBox || event.propertyName !== 'transform') return;
       const arrived = aboutPage.classList.contains('is-active') && photoBox.classList.contains('is-loaded');
-      const shrunk = Boolean(photoBox.closest('.intro-grid').style.zoom);
+      const shrunk = Boolean(aboutPage.style.transform);
       if (arrived && !shrunk && !window.crashed) {
         photoBox.classList.toggle('float-rise', droppedIn);
         photoBox.classList.add('is-floating');
       }
     });
-    aboutPage.addEventListener('transitionend', (event) => {
-      if (event.target === aboutPage && event.propertyName === 'transform' && !aboutPage.classList.contains('is-active')) {
-        photoBox.classList.remove('is-floating', 'float-rise');
-      }
+    document.addEventListener('pagerest', () => {
+      if (!aboutPage.classList.contains('is-active')) photoBox.classList.remove('is-floating', 'float-rise');
     });
   }
 

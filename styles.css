@@ -69,17 +69,15 @@ img { -webkit-user-drag: none; }
   overflow: hidden;
   overflow: clip;
 }
-.js .track { position: relative; height: 100%; }
-/* Every page fills the frame exactly; the script slides them by whole screen-heights. */
+.js .track { position: relative; height: 100%; will-change: transform; }
+/* Every page fills the frame exactly; the script stacks them and slides the whole strip. */
 .js .page {
   position: absolute;
   inset: 0;
   min-height: 0;
-  overflow: hidden;
-  overflow: clip; /* can't be scrolled at all, not even by the browser */
-  will-change: transform;
+  transform-origin: 0 0; /* for fit() in app.js */
 }
-.js .page + .page { transform: translate3d(0, 100%, 0); }
+.js .page + .page { top: 100%; bottom: -100%; }
 
 .label {
   margin: 0 0 1rem;
@@ -131,7 +129,9 @@ h1 {
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: min(6.1vw, 5.75rem);
+  /* Leaves some room at the end of each line, so a browser that draws letters a bit wider
+     still gets the same five lines */
+  font-size: min(5.8vw, 5.5rem);
   font-weight: 700;
   line-height: 1.1;
   letter-spacing: -0.045em;
@@ -139,7 +139,7 @@ h1 {
   word-spacing: 0.22em; /* names stand further apart than the words inside them */
 }
 @supports (height: 1svh) {
-  .wall { font-size: min(6.1vw, 5.75rem, 11.5svh); }
+  .wall { font-size: min(5.8vw, 5.5rem, 11svh); }
 }
 .wall li { display: inline-block; white-space: nowrap; word-spacing: 0; transition: color 0.5s ease; }
 .wall[data-lit] li { color: var(--quiet); }
@@ -219,12 +219,14 @@ h1 {
   --fill: var(--fg);
   --on-fill: var(--bg);
   --paint: linear-gradient(var(--fill), var(--fill));
-  padding: 0 0.1em 0.03em;
-  margin: 0 -0.1em;
-  border-radius: 0.12em;
-  /* Two layers: the app's color on top (no height until hovered), the underline below it */
+  /* The box and the line under the word have exactly the same edges, and the word sits in the
+     middle: 0.1em from its first and last letter to the sides (--l and --r take off the empty
+     space those letters carry themselves), and as much above the letters as below them. */
+  display: inline-block;
+  padding: 0 calc(0.1em - var(--r, 0.03em)) 0.037em calc(0.1em - var(--l, 0.04em));
+  line-height: 1.129;
+  /* Two layers: the app's color on top (no height until hovered), the line below it */
   background-image: var(--paint), linear-gradient(var(--muted), var(--muted));
-  background-origin: padding-box, content-box;
   background-position: 0 100%;
   background-repeat: no-repeat;
   background-size: 100% 0, 100% 2px;
@@ -233,19 +235,19 @@ h1 {
   text-decoration: none;
   white-space: nowrap;
   -webkit-tap-highlight-color: transparent;
-  transition: background-size 0.25s var(--ease-out), color 0.15s ease;
+  transition: background-size 0.25s var(--ease-out), border-radius 0.25s var(--ease-out), color 0.15s ease;
 }
 @media (hover: hover) {
-  .say a:hover { background-size: 100% 100%, 100% 2px; color: var(--on-fill); }
+  .say a:hover { background-size: 100% 100%, 100% 2px; border-radius: 0.1em; color: var(--on-fill); }
 }
-.say a:active { background-size: 100% 100%, 100% 2px; color: var(--on-fill); }
+.say a:active { background-size: 100% 100%, 100% 2px; border-radius: 0.1em; color: var(--on-fill); }
 .say a:focus-visible, .copy:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
 
-.say .email     { --fill: #0078d4; --on-fill: #fff; } /* Outlook */
-.say .whatsapp  { --fill: #25d366; --on-fill: #000; }
-.say .github    { --fill: #24292f; --on-fill: #fff; }
-.say .linkedin  { --fill: #0a66c2; --on-fill: #fff; }
-.say .instagram { --on-fill: #fff; --paint: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888); }
+.say .email     { --l: 0.028em; --r: 0.037em; --fill: #0078d4; --on-fill: #fff; } /* Outlook */
+.say .whatsapp  { --l: 0.021em; --r: 0.018em; --fill: #25d366; --on-fill: #000; }
+.say .github    { --l: 0.038em; --r: 0.018em; --fill: #24292f; --on-fill: #fff; }
+.say .linkedin  { --l: 0.062em; --r: 0.037em; --fill: #0a66c2; --on-fill: #fff; }
+.say .instagram { --l: 0.062em; --r: 0.037em; --on-fill: #fff; --paint: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888); }
 @media (prefers-color-scheme: dark) {
   .say .github { --fill: #f0f6fc; --on-fill: #0d1117; } /* GitHub's dark-on-light */
 }
@@ -256,7 +258,7 @@ h1 {
   display: inline-grid;
   width: 0.7em;
   height: 0.7em;
-  margin: 0 0 0 0.32em;
+  margin: 0 0 0 0.25em;
   padding: 0;
   border: 0;
   border-radius: 0.1em;
