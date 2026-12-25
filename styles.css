@@ -11,6 +11,8 @@
   --tools: #8f3fb0;
   --quiet: #b9b9b9;
 
+  --yellow: #e2b714; /* Monkeytype */
+
   --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -105,16 +107,57 @@ h1 {
   letter-spacing: -0.035em;
 }
 .role { margin: 0; font-size: clamp(1.15rem, 2vw, 1.5rem); }
-.meta { margin: 0.5rem 0 0; color: var(--muted); font: 1rem var(--mono); }
+.meta { margin: 0; color: var(--muted); font: 1rem/1.5 var(--mono); }
 /* While the description types itself out, the letters still to come already hold their place, so
    nothing moves. The cursor takes up no room either. */
 .role .rest { color: transparent; }
 .role .typed { margin-right: -2px; border-right: 2px solid var(--fg); }
 .role .typed.is-idle { animation: cursor 1s steps(1) infinite; }
 @keyframes cursor { 50% { border-color: transparent; } }
-/* How fast that was. Always one line: where there's less room, the wording is shorter. */
-.speed { margin-top: 0.25rem; }
+/* How fast that was, right under it. Always one line: where there's less room, the wording is shorter.
+   The whole line leads to my Monkeytype profile. The speed is underlined in Monkeytype's yellow; when
+   pointed at or tapped, the line spreads from there to both ends. */
+.speed { margin-top: 0.75rem; }
+.speed a {
+  position: relative;
+  display: inline-block;
+  color: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.18s ease;
+}
 .speed b { color: var(--fg); font-weight: inherit; }
+.speed .before, .speed b, .speed .after {
+  padding-bottom: 0.3em;
+  background: linear-gradient(var(--yellow), var(--yellow)) 0 100% / 100% 2px no-repeat;
+}
+.speed .before, .speed .after { background-size: 0 2px; transition: background-size 0.4s var(--ease-out); }
+.speed .before { background-position: 100% 100%; } /* grows to the left */
+.speed svg {
+  width: 0.6em;
+  height: 0.6em;
+  margin-left: 0.55em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  transition: transform 0.4s var(--ease-out);
+}
+@media (hover: hover) {
+  .speed a:hover { color: var(--fg); }
+  .speed a:hover span { background-size: 100% 2px; }
+  .speed a:hover svg { transform: translate(0.12em, -0.12em); }
+}
+.speed a.is-pressed { color: var(--fg); }
+.speed a.is-pressed span { background-size: 100% 2px; }
+.speed a.is-pressed svg { transform: translate(0.12em, -0.12em); }
+.speed a:focus-visible { outline: 2px solid var(--fg); outline-offset: 6px; }
+@media (hover: none) {
+  .speed a::after { content: ""; position: absolute; inset: -0.75rem -0.5rem; } /* bigger tap area */
+}
+/* Where I am, on its own */
+.place { margin-top: 2rem; }
+.place span { margin-left: 1ch; }
 @media (max-width: 60rem) {
   .wide { display: none; }
 }
@@ -600,7 +643,9 @@ footer {
   .portrait { width: min(11rem, 24svh); }
   h1 { font-size: clamp(2.25rem, 10vw, 3rem); margin-bottom: 0.75rem; }
   .role { text-wrap: balance; } /* no single word left on the second line */
-  .meta { font-size: min(0.9375rem, 3.9vw); }
+  .meta { font-size: min(0.9375rem, 3.75vw); }
+  .speed { margin-top: 0.6rem; }
+  .place { margin-top: 1.5rem; }
   .skills-head { margin-bottom: 0.9rem; }
   .skills-head .label.page-title, .now { font-size: min(2rem, 8.4vw); }
   .groups { gap: 0.8rem; }
@@ -639,6 +684,8 @@ footer {
   h1 { font-size: min(6.2vw, 3rem); margin-bottom: 0.6rem; }
   .role { font-size: 1.05rem; }
   .meta { font-size: 0.9375rem; }
+  .speed { margin-top: 0.4rem; }
+  .place { margin-top: 1.1rem; }
   .label.page-title, .skills-head .label.page-title, .now { font-size: 2rem; }
   .label.page-title { margin-bottom: 0.6rem; }
   .skills-head { margin-bottom: 0.7rem; }

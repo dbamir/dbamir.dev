@@ -220,7 +220,7 @@
 
 // Touch: whatever is under the finger reacts at once (.is-pressed in the CSS), like hovering does
 // with a mouse. A swipe that happens to start on a link doesn't set it off, and after a quick
-// tap it stays long enough to be seen. A tapped contact link opens once its color has fully
+// tap it stays long enough to be seen. A tapped contact or Monkeytype link opens once its color has fully
 // appeared and stood still for a moment.
 (() => {
   const WAIT = 60; // ms the finger has to rest before it counts as a press
@@ -252,7 +252,7 @@
 
   document.addEventListener('touchstart', (event) => {
     cancel();
-    const part = event.target instanceof Element && event.target.closest('.say a, .copy, .next, .wall li');
+    const part = event.target instanceof Element && event.target.closest('.say a, .speed a, .copy, .next, .wall li');
     if (opening && opening.part !== part) stopOpening(); // changed their mind
     if (!part || event.touches.length !== 1) return;
     if (last && last.part === part) clearTimeout(last.timer); // tapped again: the new press decides
@@ -278,7 +278,7 @@
   let ours = false; // the click below, not a finger's
   const direct = new Set(); // links the browser didn't open when we asked: a tap opens them right away
   document.addEventListener('click', (event) => {
-    const link = event.target instanceof Element && event.target.closest('.say a');
+    const link = event.target instanceof Element && event.target.closest('.say a, .speed a');
     const p = last;
     const tapped = link && !ours && p && p.part === link && performance.now() - p.endedAt < 700;
     if (!tapped || direct.has(link)) return; // mouse and keyboard: opens as usual
