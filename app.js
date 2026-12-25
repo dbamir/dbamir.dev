@@ -56,21 +56,6 @@
   setInterval(tick, 5000);
 })();
 
-// Skills graph: pointing at a skill (or tapping it) keeps its branch and fades the others.
-(() => {
-  const graph = document.querySelector('.graph');
-  const parts = [...graph.querySelectorAll('li, path, circle')];
-  const names = ['backend', 'database', 'testing', 'tools'];
-  function light(target) {
-    const part = target && target.closest('.graph li, .graph path, .graph circle');
-    const branch = part && names.find((name) => part.classList.contains(name));
-    for (const other of parts) other.classList.toggle('off', Boolean(branch) && !other.classList.contains(branch));
-  }
-  graph.addEventListener('pointerover', (event) => { if (event.pointerType === 'mouse') light(event.target); });
-  graph.addEventListener('pointerleave', (event) => { if (event.pointerType === 'mouse') light(null); });
-  graph.closest('.page').addEventListener('click', (event) => light(event.target)); // tapping anywhere else resets
-})();
-
 // Page transitions: every move between pages plays the same smooth, fully controlled
 // animation, whether it comes from a mouse wheel, trackpad, swipe, key, link or page dot.
 // Nothing can be dragged or scrolled by hand.
