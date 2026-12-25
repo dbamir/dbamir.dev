@@ -3,6 +3,7 @@
   --bg: #ffffff;
   --fg: #0a0a0a;
   --muted: #6e6e6e;
+  --trace: #bdbdbd; /* lines on the skills page */
   --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -11,6 +12,7 @@
     --bg: #000000;
     --fg: #f2f2f2;
     --muted: #8c8c8c;
+    --trace: #4d4d4d;
   }
 }
 
@@ -95,99 +97,41 @@ h1 {
 .meta { margin: 0.5rem 0 0; color: var(--muted); font: 1rem var(--mono); }
 .time { margin-left: 1.5ch; color: var(--fg); }
 
-/* Page 2: the skills as a stack of books. --w is the stack's width and --u the thickness of an
-   average book; everything in the stack scales from these two. */
-.skills-inner {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: center;
-  gap: clamp(2rem, 5vw, 4.5rem);
-  width: 100%;
-  max-width: 70rem;
-  margin: auto;
-}
-.skills-inner .label.page-title { margin-bottom: 0; font-size: clamp(2.75rem, 7.5vw, 6rem); }
-.pile { --w: min(32rem, 46vw); --u: 2rem; position: relative; width: var(--w); }
+/* Page 2: how the skills connect, as thin lines and dots. Same width as the contact page, so the
+   two titles line up. --w is the drawing's width; everything in it scales from that. */
+.skills-inner { position: relative; width: 100%; max-width: 50rem; margin: auto; }
+.map { --w: min(50rem, 90vw); width: var(--w); height: calc(var(--w) * 0.43); margin-top: 2rem; }
 @supports (height: 1svh) {
-  .pile { --u: min(2.2rem, (100svh - 15rem) / 17); } /* thinner books in short windows */
+  .map { --w: min(50rem, 90vw, max(34rem, (100svh - 16rem) * 2.32)); } /* smaller in short windows */
 }
-.stack { margin: 0; padding: 0; border-bottom: 2px solid var(--fg); list-style: none; }
-.stack li {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: calc(var(--w) * var(--l));
-  height: calc(var(--u) * var(--t));
-  margin-left: calc(var(--w) * var(--x));
-  padding: 0 calc(var(--u) * 0.85);
-  border-radius: 3px;
-  background: var(--cover);
-  /* A soft curve from top to bottom, like a real spine */
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), inset 0 -2px 3px rgba(0, 0, 0, 0.22);
-  color: var(--ink);
-  font-size: calc(var(--u) * 0.52);
-  line-height: 1;
-  white-space: nowrap;
-  transition: transform 0.35s var(--ease-out);
-}
-/* Two faint bands at each end of the spine, on two books out of three */
-.stack li:not(:nth-child(3n + 2))::before,
-.stack li:not(:nth-child(3n + 2))::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: calc(var(--u) * 0.32);
-  width: 4px;
-  border: solid currentColor;
-  border-width: 0 1px;
-  opacity: 0.32;
-}
-.stack li:not(:nth-child(3n + 2))::after { right: calc(var(--u) * 0.32); left: auto; }
-.stack i { font: 0.72em/1 var(--mono); }
-/* Pointing at a book (or pressing it on a phone) pulls it out a little */
-@media (hover: hover) {
-  .stack li:hover { transform: translateX(calc(var(--w) * -0.05)); }
-}
-.stack li:active { transform: translateX(calc(var(--w) * -0.05)); }
+.map svg { display: block; width: var(--w); height: calc(var(--w) * 0.43); overflow: visible; }
+.map .tall { display: none; }
+.map text { fill: var(--fg); font-size: 20px; font-weight: 500; letter-spacing: -0.01em; text-anchor: middle; }
+.map text.s { text-anchor: start; }
+.map text.e { text-anchor: end; }
+.map .ln text { fill: var(--muted); font: 15px var(--mono); letter-spacing: 0; }
+.ln path { fill: none; stroke: var(--trace); stroke-width: 2.5; }
+.st circle { fill: var(--fg); }
+.st.hub circle { fill: var(--bg); stroke: var(--fg); stroke-width: 2.5; } /* where two lines meet */
 
-/* Like real publishers, each group has its own lettering */
-.stack b { font-weight: 700; letter-spacing: -0.01em; }
-.stack .database b { font-family: ui-serif, "New York", Georgia, serif; font-size: 1.04em; letter-spacing: 0; }
-.stack .testing b { font-family: var(--mono); font-weight: 600; font-size: 0.96em; }
-.stack .tools b { font-weight: 800; font-size: 0.86em; letter-spacing: 0.1em; text-transform: uppercase; }
+/* Pointing at a line or a skill darkens its line and quiets the rest */
+.ln path { transition: stroke 0.25s ease; }
+.map text, .st circle { transition: fill 0.25s ease, stroke 0.25s ease; }
+.ln.on path { stroke: var(--fg); }
+.ln.on text { fill: var(--fg); }
+.st.off text, .ln.off text { fill: var(--trace); }
+.st.off circle { fill: var(--trace); }
+.st.hub.off circle { fill: var(--bg); stroke: var(--trace); }
 
-/* Thickness, length, how far in it sits, cover and lettering color of each book, from the top */
-.stack li:nth-child(1) { --t: 0.9; --l: 0.7; --x: 0.13; --cover: #2f6b4f; --ink: #fff; }
-.stack li:nth-child(2) { --t: 1.05; --l: 0.8; --x: 0.08; --cover: #a9cdb4; --ink: #12301f; }
-.stack li:nth-child(3) { --t: 1; --l: 0.86; --x: 0.1; --cover: #b5392a; --ink: #fff; }
-.stack li:nth-child(4) { --t: 0.9; --l: 0.78; --x: 0.05; --cover: #f0906a; --ink: #3a1006; }
-.stack li:nth-child(5) { --t: 1.15; --l: 0.88; --x: 0.04; --cover: #8e2a20; --ink: #fff; }
-.stack li:nth-child(6) { --t: 1.2; --l: 0.84; --x: 0.14; --cover: #c94424; --ink: #fff; }
-.stack li:nth-child(7) { --t: 0.95; --l: 0.9; --x: 0.07; --cover: #27496f; --ink: #fff; }
-.stack li:nth-child(8) { --t: 1; --l: 0.76; --x: 0.14; --cover: #a7c6e0; --ink: #10243a; }
-.stack li:nth-child(9) { --t: 1.05; --l: 0.93; --x: 0.02; --cover: #38698f; --ink: #fff; }
-.stack li:nth-child(10) { --t: 0.9; --l: 0.82; --x: 0.12; --cover: #1f3b5c; --ink: #fff; }
-.stack li:nth-child(11) { --t: 0.9; --l: 0.88; --x: 0.05; --cover: #e6a835; --ink: #2f1f02; }
-.stack li:nth-child(12) { --t: 1; --l: 0.79; --x: 0.11; --cover: #f3e3bd; --ink: #3a2a0a; }
-.stack li:nth-child(13) { --t: 0.95; --l: 0.94; --x: 0.05; --cover: #7d5730; --ink: #fff; }
-.stack li:nth-child(14) { --t: 0.9; --l: 0.83; --x: 0.09; --cover: #d59225; --ink: #2a1a02; }
-.stack li:nth-child(15) { --t: 1; --l: 0.9; --x: 0.02; --cover: #f1cb6e; --ink: #33230a; }
-.stack li:nth-child(16) { --t: 1.05; --l: 0.86; --x: 0.07; --cover: #8f5c2b; --ink: #fff; }
-.stack li:nth-child(17) { --t: 1.1; --l: 0.97; --x: 0.01; --cover: #573e2b; --ink: #fff; }
-
-/* The coffee is for Java */
-.cup {
-  position: absolute;
-  right: calc(var(--w) * 0.24);
-  bottom: 100%;
-  width: calc(var(--u) * 2.1);
-  height: calc(var(--u) * 1.97);
-  fill: var(--fg);
+/* The lines draw themselves once when the page arrives */
+.js .ln path { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke 0.25s ease, stroke-dashoffset 0s 0.8s; }
+.js .is-active .ln path {
+  stroke-dashoffset: 0;
+  transition: stroke 0.25s ease, stroke-dashoffset 1.2s cubic-bezier(0.65, 0, 0.35, 1) calc(var(--delay, 420ms) + 150ms);
 }
-.cup .steam, .cup .handle { fill: none; stroke: var(--fg); stroke-width: 4; stroke-linecap: round; }
-.cup .steam { stroke: var(--muted); stroke-width: 2.5; }
+@media (prefers-reduced-motion: reduce) {
+  .js .ln path, .js .is-active .ln path { stroke-dashoffset: 0; transition: none; }
+}
 
 .portrait {
   display: block;
@@ -559,16 +503,15 @@ footer {
   .portrait-wrap { order: -1; }
   .portrait { width: min(11rem, 24svh); }
   h1 { font-size: clamp(2.25rem, 10vw, 3rem); margin-bottom: 0.75rem; }
-  .skills-inner { grid-template-columns: 1fr; gap: 1rem; }
-  .skills-inner .label.page-title { font-size: clamp(2.25rem, 10vw, 3rem); }
-  .skills-inner .meta { margin-top: 0.35rem; font-size: 0.875rem; }
-  .pile { --w: min(28rem, 100vw - 2.5rem, 90vw); --u: 1.3rem; }
+  /* The tall drawing */
+  .map { --w: min(30rem, 90vw, 100vw - 2.5rem); margin-top: 1.5rem; }
+  .map, .map svg { height: calc(var(--w) * 1.166); }
+  .map .wide { display: none; }
+  .map .tall { display: block; }
+  .map text { font-size: 13px; }
+  .map .ln text { font-size: 11.5px; }
+  .ln path, .st.hub circle { stroke-width: 1.75; }
   footer { margin-top: 1rem; }
-}
-@supports (height: 1svh) {
-  @media (max-width: 48rem) {
-    .pile { --u: min(2.1rem, (100svh - 15.75rem) / 17); }
-  }
 }
 /* Small phones */
 @media (max-width: 48rem) and (max-height: 620px) {

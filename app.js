@@ -56,6 +56,25 @@
   setInterval(tick, 5000);
 })();
 
+// Skills drawing: pointing at a line or a skill (or tapping it) darkens its line and quiets the rest.
+(() => {
+  const map = document.querySelector('.map');
+  const parts = [...map.querySelectorAll('.ln, .st')];
+  const names = ['backend', 'database', 'testing', 'tools'];
+  function light(target) {
+    const part = target && target.closest('.ln, .st');
+    const lines = part ? names.filter((name) => part.classList.contains(name)) : [];
+    for (const other of parts) {
+      const on = lines.some((name) => other.classList.contains(name));
+      other.classList.toggle('on', on);
+      other.classList.toggle('off', lines.length > 0 && !on);
+    }
+  }
+  map.addEventListener('pointerover', (event) => { if (event.pointerType === 'mouse') light(event.target); });
+  map.addEventListener('pointerleave', (event) => { if (event.pointerType === 'mouse') light(null); });
+  map.closest('.page').addEventListener('click', (event) => light(event.target)); // tapping anywhere else resets
+})();
+
 // Page transitions: every move between pages plays the same smooth, fully controlled
 // animation, whether it comes from a mouse wheel, trackpad, swipe, key, link or page dot.
 // Nothing can be dragged or scrolled by hand.
