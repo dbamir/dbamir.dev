@@ -3,7 +3,6 @@
   --bg: #ffffff;
   --fg: #0a0a0a;
   --muted: #6e6e6e;
-  --line: #e6e6e6;
   --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -12,7 +11,6 @@
     --bg: #000000;
     --fg: #f2f2f2;
     --muted: #8c8c8c;
-    --line: #222222;
   }
 }
 
@@ -76,7 +74,7 @@ img { -webkit-user-drag: none; }
   text-transform: uppercase;
 }
 
-/* Page 1: name, photo, skills */
+/* Page 1: name, photo, one sentence */
 .intro-grid {
   display: grid;
   grid-template-columns: 1fr auto;
@@ -93,41 +91,25 @@ h1 {
   line-height: 1.02;
   letter-spacing: -0.035em;
 }
-.role { margin: 0; font-size: clamp(1.15rem, 2vw, 1.5rem); }
-.meta { margin: 0.5rem 0 0; color: var(--muted); font: 1rem var(--mono); }
+.role { margin: 0; color: var(--muted); font-size: clamp(1.15rem, 2vw, 1.5rem); text-wrap: pretty; }
+
+/* All three pages talk in sentences: grey words are for reading, dark ones are what matters.
+   Dark and underlined is a link. */
+.role strong, .say strong { color: var(--fg); font-weight: 600; white-space: nowrap; }
+.say {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.5;
+  letter-spacing: -0.02em;
+  text-wrap: pretty;
+}
+.say + .say { margin-top: 0.6em; }
 
 /* Page 2: skills. Same width as the contact page, so the two titles line up. */
 .skills-inner { width: 100%; max-width: 50rem; margin: auto; }
-.skills { margin: 0; }
-.skills div {
-  display: grid;
-  grid-template-columns: 8rem 1fr;
-  gap: 1.25rem;
-  padding: 1.15rem 0;
-  border-top: 1px solid var(--line);
-  font-size: 1.375rem;
-}
-.skills div:last-child { border-bottom: 1px solid var(--line); }
-.skills dt { color: var(--muted); font: 1.0625rem/2.05 var(--mono); }
-/* Each skill sits before a "·". When a row wraps, the list is pulled left by one
-   dot's width and the overflow is cut off, so no line ever starts with a stray dot,
-   and a skill name never breaks across two lines. */
-.skills dd { margin: 0; overflow: hidden; }
-.skills ul {
-  display: flex;
-  flex-wrap: wrap;
-  margin: 0 0 0 -1em;
-  padding: 0;
-  list-style: none;
-}
-.skills li { white-space: nowrap; }
-.skills li::before {
-  content: "·";
-  content: "·" / ""; /* screen readers skip the dot */
-  display: inline-block;
-  width: 1em;
-  text-align: center;
-}
+/* Balanced lines, so no skill is left alone on a second line */
+.skills-inner .say { font-size: clamp(1.05rem, 5.4vw, 1.875rem); line-height: 1.45; text-wrap: balance; }
+
 .portrait {
   display: block;
   width: clamp(14rem, 30vw, 25rem);
@@ -178,18 +160,10 @@ h1 {
   text-transform: none;
 }
 
-/* Page 3: contact. One big sentence: the grey words are for reading, the dark ones are the links.
-   The size follows the screen width, so the email and its copy button always share one line. */
+/* Page 3: contact. The size follows the screen width, so the email and its copy icon
+   always share one line. */
 .contact-inner { width: 100%; max-width: 50rem; margin: auto; }
-.say {
-  margin: 0;
-  color: var(--muted);
-  font-size: clamp(1.2rem, 6.2vw, 2.375rem);
-  line-height: 1.5;
-  letter-spacing: -0.02em;
-  text-wrap: pretty;
-}
-.say + .say { margin-top: 0.6em; }
+.contact-inner .say { font-size: clamp(1.2rem, 6.6vw, 2.375rem); }
 .say .line { display: block; } /* each half of a sentence starts on its own line */
 .mail { white-space: nowrap; }
 
@@ -230,27 +204,49 @@ h1 {
   .say .github { --fill: #f0f6fc; --on-fill: #0d1117; } /* GitHub's dark-on-light */
 }
 
-/* Sized for its longer word ("copied"), so the sentence never shifts when it changes */
+/* The copy icon scales with the sentence like a letter. After copying, it's a checkmark for a moment. */
 .copy {
-  box-sizing: content-box;
-  width: 6ch;
-  margin-left: 0.5rem;
-  padding: 0.3rem 0.6rem;
-  border: 1px solid var(--muted);
-  border-radius: 999px;
+  position: relative;
+  display: inline-grid;
+  width: 0.7em;
+  height: 0.7em;
+  margin: 0 0 0 0.32em;
+  padding: 0;
+  border: 0;
+  border-radius: 0.1em;
   background: transparent;
   color: var(--muted);
-  font: 0.8125rem/1.2 var(--mono);
-  text-align: center;
-  vertical-align: middle;
+  font: inherit;
+  vertical-align: -0.03em;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: border-color 0.18s ease, color 0.18s ease;
+  transition: color 0.18s ease;
 }
+.copy::before { content: ""; position: absolute; inset: -0.55em -0.6em -0.55em -0.24em; } /* bigger tap area */
+.copy svg {
+  grid-area: 1 / 1;
+  width: 0.7em;
+  height: 0.7em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: opacity 0.15s ease;
+}
+.copy .check, .copy.is-copied .sheets { opacity: 0; }
+.copy.is-copied .check { opacity: 1; }
 @media (hover: hover) {
-  .copy:hover { border-color: var(--fg); color: var(--fg); }
+  .copy:hover { color: var(--fg); }
 }
-.copy:active, .copy.is-copied { border-color: var(--fg); color: var(--fg); }
+.copy:active, .copy.is-copied { color: var(--fg); }
+
+/* The time in Istanbul */
+.now {
+  margin: 1.75rem 0 0;
+  color: var(--muted);
+  font: 0.9375rem/1.5 var(--mono);
+}
 
 /* Read by screen readers, never shown */
 .sr-only {
@@ -483,8 +479,7 @@ footer {
   .portrait-wrap { order: -1; }
   .portrait { width: min(11rem, 24svh); }
   h1 { font-size: clamp(2.25rem, 10vw, 3rem); margin-bottom: 0.75rem; }
-  .skills div { font-size: 0.875rem; grid-template-columns: 4.75rem 1fr; gap: 0.75rem; padding: 0.3rem 0; }
-  .skills dt { font-size: 0.8125rem; line-height: 1.95; }
+  .now { margin-top: 1.25rem; font-size: 0.8125rem; }
   footer { margin-top: 1rem; }
 }
 /* Small phones */

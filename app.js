@@ -1,3 +1,61 @@
+// Contact page: the email becomes a link with a copy icon, and a line tells the time in Istanbul.
+// This runs first, so the pages below are measured with their final text.
+(() => {
+  // The email is put together here instead of being written in the HTML,
+  // so simple spam bots that only read the page source don't find it.
+  const email = ['dbamir', 'outlook.com'].join('@');
+
+  const link = document.createElement('a');
+  link.className = 'email';
+  link.href = 'mailto:' + email;
+  link.textContent = email;
+
+  const copy = document.createElement('button');
+  copy.type = 'button';
+  copy.className = 'copy';
+  copy.title = 'Copy email';
+  copy.setAttribute('aria-label', 'Copy email address');
+  copy.innerHTML = `
+    <svg class="sheets" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="13" height="13" rx="3"/><path d="M4.5 15.5a2 2 0 0 1-2-2v-8a3 3 0 0 1 3-3h8a2 2 0 0 1 2 2"/></svg>
+    <svg class="check" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5.5 5.5L20.5 6.5"/></svg>`;
+
+  // Screen readers hear this; everyone else sees the checkmark.
+  const status = document.createElement('span');
+  status.className = 'sr-only';
+  status.setAttribute('role', 'status');
+
+  let timer = 0;
+  copy.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(email);
+    } catch { // copying isn't allowed here: select the address, ready to copy by hand
+      getSelection().selectAllChildren(link);
+      return;
+    }
+    copy.classList.add('is-copied');
+    status.textContent = 'Email address copied';
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      copy.classList.remove('is-copied');
+      status.textContent = '';
+    }, 2000);
+  });
+
+  document.querySelector('.mail').replaceChildren(link, copy, status);
+
+  // Late at night it also says not to expect an answer before morning.
+  const now = document.querySelector('.now');
+  const clock = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+  function tellTime() {
+    const time = clock.format(new Date());
+    const asleep = Number(time.slice(0, 2)) < 8;
+    const text = `It’s ${time} in Istanbul` + (asleep ? ', so I’ll probably reply in the morning.' : ' right now.');
+    if (now.textContent !== text) now.textContent = text;
+  }
+  tellTime();
+  setInterval(tellTime, 5000);
+})();
+
 // Page transitions: every move between pages plays the same smooth, fully controlled
 // animation, whether it comes from a mouse wheel, trackpad, swipe, key, link or page dot.
 // Nothing can be dragged or scrolled by hand.
@@ -421,48 +479,4 @@
     typed = (typed + event.key.toLowerCase()).slice(-5);
     if (typed === 'crash') window.crashSite();
   });
-})();
-
-// Contact page: the email address becomes a link with a copy button next to it.
-(() => {
-  // The email is put together here instead of being written in the HTML,
-  // so simple spam bots that only read the page source don't find it.
-  const email = ['dbamir', 'outlook.com'].join('@');
-
-  const link = document.createElement('a');
-  link.className = 'email';
-  link.href = 'mailto:' + email;
-  link.textContent = email;
-
-  const copy = document.createElement('button');
-  copy.type = 'button';
-  copy.className = 'copy';
-  copy.textContent = 'copy';
-  copy.setAttribute('aria-label', 'Copy email address');
-
-  // Screen readers hear this; everyone else sees the button change.
-  const status = document.createElement('span');
-  status.className = 'sr-only';
-  status.setAttribute('role', 'status');
-
-  let timer = 0;
-  copy.addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(email);
-    } catch { // copying isn't allowed here: select the address, ready to copy by hand
-      getSelection().selectAllChildren(link);
-      return;
-    }
-    copy.textContent = 'copied';
-    copy.classList.add('is-copied');
-    status.textContent = 'Email address copied';
-    clearTimeout(timer);
-    timer = setTimeout(() => {
-      copy.textContent = 'copy';
-      copy.classList.remove('is-copied');
-      status.textContent = '';
-    }, 2000);
-  });
-
-  document.querySelector('.mail').replaceChildren(link, copy, status);
 })();
