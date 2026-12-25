@@ -76,6 +76,7 @@ img { -webkit-user-drag: none; }
   inset: 0;
   min-height: 0;
   overflow: hidden;
+  overflow: clip; /* can't be scrolled at all, not even by the browser */
   will-change: transform;
 }
 .js .page + .page { transform: translate3d(0, 100%, 0); }

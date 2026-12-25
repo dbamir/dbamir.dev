@@ -71,7 +71,10 @@
   let timer = 0;
   let kept = null;
 
+  let resting = false; // this page is on screen and has stopped moving
+
   function light(group) {
+    if (wall.dataset.lit === (group || undefined)) return;
     for (const part of [wall, head]) {
       if (group) part.dataset.lit = group;
       else delete part.dataset.lit;
@@ -92,7 +95,7 @@
     return part ? groups.find((group) => part.classList.contains(group)) : null;
   };
   function point(event) {
-    if (event.pointerType !== 'mouse') return;
+    if (event.pointerType !== 'mouse' || !resting) return;
     const group = groupOf(event.target);
     if (!group) return;
     clearInterval(timer);
@@ -100,28 +103,36 @@
     light(group);
   }
   for (const part of [wall, head]) {
-    part.addEventListener('pointerover', point);
-    part.addEventListener('pointerleave', (event) => { if (event.pointerType === 'mouse') play(); });
+    part.addEventListener('pointermove', point); // real mouse moves only, not the page sliding under it
+    part.addEventListener('pointerleave', (event) => { if (event.pointerType === 'mouse' && resting) play(); });
     part.addEventListener('click', (event) => {
       const group = groupOf(event.target);
       if (!group) return;
       kept = kept === group ? null : group;
       turn = groups.indexOf(group);
       buttons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.group === kept)));
-      play();
+      if (resting) play();
+      else light(kept || group);
     });
   }
 
-  // Runs only while this page is the one on screen, starting from the first group each time.
-  let open = false;
-  new MutationObserver(() => {
-    const now = page.classList.contains('is-active');
-    if (now === open) return;
-    open = now;
+  // Runs only while this page is on screen and still. Its colors never change while the pages
+  // are moving, which would make the slide stutter: they freeze when the page leaves and go
+  // back to the first group once it's out of sight.
+  const reset = () => {
     turn = 0;
-    if (open) play();
-    else clearInterval(timer);
-  }).observe(page, { attributes: true, attributeFilter: ['class'] });
+    light(kept || (reduceMotion.matches ? null : groups[0]));
+  };
+  reset();
+  document.addEventListener('pagemove', () => {
+    resting = false;
+    clearInterval(timer);
+  });
+  document.addEventListener('pagerest', () => {
+    resting = page.classList.contains('is-active');
+    if (resting) play();
+    else reset();
+  });
 })();
 
 // Page transitions: every move between pages plays the same smooth, fully controlled
@@ -139,8 +150,8 @@
   const DURATION = 800; // ms, the same everywhere
 
   let index = Math.max(0, pages.findIndex((page) => '#' + page.id === location.hash));
-  let busyUntil = 0;
-  const animating = () => performance.now() < busyUntil;
+  let moving = false;
+  let queued = null; // where to go next, asked for while the pages were still moving
   const height = () => deck.clientHeight;
   const clamp = (i) => Math.max(0, Math.min(pages.length - 1, i));
 
@@ -149,6 +160,9 @@
   function place() {
     pages.forEach((page, i) => {
       page.style.transform = `translate3d(0, ${(i - index) * 100}%, 0)`;
+      // Content always travels the same way as its page: pages below wait with their content
+      // a bit lower, so it rises into place; pages above wait with it a bit higher.
+      if (i !== index) page.style.setProperty('--shift', i < index ? '-2.25rem' : '2.25rem');
     });
   }
 
@@ -161,26 +175,46 @@
     dotButtons.forEach((dot, i) => dot.setAttribute('aria-current', i === index ? 'true' : 'false'));
   }
 
+  // A move always plays to the end. Asking for another one meanwhile isn't lost:
+  // it starts the moment this one lands.
   function go(next) {
     if (window.crashed) return; // after a crash, nothing moves until a refresh
     next = clamp(next);
+    if (moving) {
+      queued = next;
+      return;
+    }
     if (next === index) return;
-    // Going down, the old page's content drifts up as it fades; going up, it drifts down.
-    track.style.setProperty('--shift', next > index ? '-2.25rem' : '2.25rem');
     index = next;
+    moving = true;
+    document.dispatchEvent(new Event('pagemove'));
     const duration = reduceMotion.matches ? 0 : DURATION;
     setTransition(duration ? `transform ${duration}ms ${EASE}` : 'none');
     track.style.setProperty('--delay', '320ms');
     place();
-    busyUntil = performance.now() + duration;
     // With "Reduce Motion" turned on in the device settings, pages cross-fade instead of sliding.
     if (reduceMotion.matches && pages[index].animate) {
       pages[index].animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, easing: 'ease' });
     }
     markActive();
+    // Let go of a link or button on the page that's leaving. Otherwise the browser focuses it
+    // again when you come back to this tab, and the pages would slide back to it by themselves.
+    const focused = document.activeElement;
+    const focusedPage = focused && focused.closest('.page');
+    if (focusedPage && focusedPage !== pages[index]) focused.blur();
     const url = index === 0 ? location.pathname + location.search : '#' + pages[index].id;
     history.replaceState(null, '', url);
+    setTimeout(land, duration + 30); // a hair later than the slide, which starts on the next frame
   }
+  function land() {
+    moving = false;
+    const next = queued;
+    queued = null;
+    if (next !== null && next !== index) go(next);
+    else document.dispatchEvent(new Event('pagerest'));
+  }
+  // One page down (1) or up (-1), counted from where the pages are already heading.
+  const step = (direction) => go((queued ?? index) + direction);
 
   // Pages never scroll. If a page's content is taller than the screen (small phones,
   // short windows), it's shrunk just enough to fit. Measured from layout sizes,
@@ -202,47 +236,52 @@
   }
 
   // Mouse wheel and trackpad.
-  // A trackpad flick keeps sending scroll events for a second or more. One flick turns
-  // one page; the rest of it is ignored. A new flick (scrolling speeding up again) counts.
+  // A trackpad flick keeps sending scroll events for a second or more. One flick turns one
+  // page; the rest of it is ignored. It's a new flick when there was a pause, when it goes the
+  // other way, or when the scrolling had clearly slowed down and then clearly speeds up again.
+  // Speed is measured per millisecond, using the time each event really happened: a browser
+  // that's busy for a moment delivers events late or lumped into one, which must not look
+  // like a pause and a new flick.
   let lastWheelAt = -Infinity;
-  let gestureUsed = false;
-  let gestureSum = 0;
-  const recent = [];
-  const average = (list) => list.reduce((a, b) => a + b, 0) / list.length;
-  const speedingUp = () =>
-    recent.length >= 6 && average(recent.slice(-2)) > average(recent.slice(-6, -2)) * 1.6 && average(recent.slice(-2)) > 10;
+  let flick = null;
 
   addEventListener('wheel', (event) => {
-    if (event.ctrlKey) { // ctrl + wheel and trackpad pinch would zoom the page
-      event.preventDefault();
-      return;
-    }
-    const now = performance.now();
+    event.preventDefault(); // also stops ctrl + wheel and trackpad pinch, which would zoom the page
+    if (event.ctrlKey) return;
     const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? height() : 1;
     const dy = event.deltaY * unit;
     const dx = event.deltaX * unit;
-    event.preventDefault();
-    if (now - lastWheelAt > 180) {
-      gestureUsed = false;
-      gestureSum = 0;
-      recent.length = 0;
+    const gap = event.timeStamp - lastWheelAt;
+    lastWheelAt = event.timeStamp;
+    const lumped = flick && flick.events > 5 && Math.sign(dy) === flick.turned && gap < 600 && Math.abs(dy) / gap > flick.speed / 4;
+    if (gap > 180 && !lumped) flick = null;
+    if (!dy || Math.abs(dx) > Math.abs(dy)) return; // no sideways scrolling
+    const first = !flick;
+    flick ??= { events: 0, turned: 0, sum: 0, back: 0, speed: 0, peak: 0, low: 0 };
+
+    // Average speed over the last 50 ms or so, in pixels per millisecond
+    const passed = Math.max(4, gap);
+    flick.events += 1;
+    flick.speed += (1 - Math.exp(-passed / 50)) * (Math.abs(dy) / passed - flick.speed);
+
+    if (flick.turned) {
+      // The other way: momentum never turns around by itself, so this is a new flick.
+      flick.back = Math.sign(dy) === flick.turned ? 0 : flick.back + dy;
+      if (flick.speed >= flick.peak) flick.peak = flick.low = flick.speed; // still speeding up
+      else flick.low = Math.min(flick.low, flick.speed);
+      const again = flick.low < flick.peak * 0.6 && flick.speed > flick.low * 2 && flick.speed > flick.low + 0.3;
+      if (Math.abs(flick.back) < 25 && !again) return;
+      flick.turned = 0;
+      flick.sum = flick.back;
+      flick.back = 0;
     }
-    lastWheelAt = now;
-    if (Math.abs(dx) > Math.abs(dy)) return; // no sideways scrolling
-    recent.push(Math.abs(dy));
-    if (recent.length > 12) recent.shift();
-    if (gestureUsed && !animating() && speedingUp()) {
-      gestureUsed = false;
-      gestureSum = 0;
-    }
-    if (gestureUsed || animating()) return;
-    gestureSum += dy;
+    flick.sum += dy;
     // Tiny nudges don't turn the page. A single mouse-wheel click always does,
     // even in browsers that report it as only a few pixels.
-    const firstEvent = recent.length === 1;
-    if (Math.abs(gestureSum) < 25 && !(firstEvent && Math.abs(dy) >= 4)) return;
-    gestureUsed = true;
-    go(index + Math.sign(gestureSum));
+    if (Math.abs(flick.sum) < 25 && !(first && Math.abs(dy) >= 4)) return;
+    flick.turned = Math.sign(flick.sum);
+    flick.peak = flick.low = flick.speed;
+    step(flick.turned);
   }, { passive: false });
 
   // Touch: the page never follows the finger. A swipe up or down simply plays
@@ -278,8 +317,7 @@
     touch = null;
     if (Math.abs(dy) < Math.abs(dx)) return; // sideways
     const swiped = Math.abs(dy) >= 40 || (Math.abs(dy) >= 15 && speed >= 0.3); // a real swipe, not a tap
-    if (!swiped || animating()) return;
-    go(index + (dy < 0 ? 1 : -1));
+    if (swiped) step(dy < 0 ? 1 : -1);
   });
   deck.addEventListener('touchcancel', () => { touch = null; });
 
@@ -287,20 +325,20 @@
   addEventListener('keydown', (event) => {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     const target = event.target;
-    let next;
+    let move;
     switch (event.key) {
-      case 'ArrowDown': case 'PageDown': next = index + 1; break;
-      case 'ArrowUp': case 'PageUp': next = index - 1; break;
-      case 'Home': next = 0; break;
-      case 'End': next = pages.length - 1; break;
+      case 'ArrowDown': case 'PageDown': move = () => step(1); break;
+      case 'ArrowUp': case 'PageUp': move = () => step(-1); break;
+      case 'Home': move = () => go(0); break;
+      case 'End': move = () => go(pages.length - 1); break;
       case ' ':
         if (target instanceof Element && target.closest('button, a')) return; // space still presses buttons
-        next = index + (event.shiftKey ? -1 : 1);
+        move = () => step(event.shiftKey ? -1 : 1);
         break;
       default: return;
     }
     event.preventDefault();
-    if (!animating()) go(next);
+    if (!(event.repeat && moving)) move(); // a held key doesn't pile up moves
   });
 
   // "contact ↓" link and page dots
@@ -319,10 +357,17 @@
     const i = pages.indexOf(event.target.closest('.page'));
     if (i >= 0 && i !== index) go(i);
   });
-  // The frame itself must never scroll (browsers sometimes try when focusing things).
-  deck.addEventListener('scroll', () => {
-    if (deck.scrollTop || deck.scrollLeft) deck.scrollTo(0, 0);
+  // The address was changed by hand to another page, like /#contact
+  addEventListener('hashchange', () => {
+    const i = location.hash ? pages.findIndex((page) => '#' + page.id === location.hash) : 0;
+    if (i >= 0) go(i);
   });
+  // The frame and the pages themselves must never scroll (browsers sometimes try when focusing things).
+  for (const box of [deck, ...pages]) {
+    box.addEventListener('scroll', () => {
+      if (box.scrollTop || box.scrollLeft) box.scrollTo(0, 0);
+    });
+  }
 
   // Re-fit the pages when the window or phone rotates or resizes.
   addEventListener('resize', fit);
@@ -378,7 +423,10 @@
   track.style.setProperty('--delay', '150ms');
   place();
   dots.hidden = false;
-  requestAnimationFrame(() => requestAnimationFrame(markActive));
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    markActive();
+    if (!moving) document.dispatchEvent(new Event('pagerest'));
+  }));
   window.pagesReady = true;
 })();
 
