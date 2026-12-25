@@ -106,28 +106,38 @@ h1 {
 }
 .role { margin: 0; font-size: clamp(1.15rem, 2vw, 1.5rem); }
 .meta { margin: 0.5rem 0 0; color: var(--muted); font: 1rem var(--mono); }
-.time { margin-left: 1.5ch; color: var(--fg); }
 
 /* Page 2: every skill in one wall of big type */
 .skills-inner { width: 100%; max-width: 80rem; margin: auto; }
-.skills-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 1.5rem; }
-.skills-head .label.page-title { margin: 0; }
-.groups { display: flex; gap: 1.5rem; }
+.skills-head { display: flex; align-items: center; margin-bottom: 1.25rem; }
+.skills-head .label.page-title, .now { margin: 0; }
+/* "Skills Backend": the group that's lit, as big as the title and in its color. The names lie on
+   top of each other; the old one is gone before the next one appears. */
+.now { display: grid; padding-left: 0.28em; }
+.now span { grid-area: 1 / 1; opacity: 0; transition: opacity 0.15s ease; }
+.now .backend { color: var(--backend); }
+.now .database { color: var(--database); }
+.now .testing { color: var(--testing); }
+.now .tools { color: var(--tools); }
+/* One dot per group, like the page dots: the one that's lit extends, in its color */
+.groups { display: none; gap: 0.75rem; margin-left: auto; }
+.js .groups { display: flex; }
 .groups button {
+  position: relative;
+  width: 8px;
+  height: 8px;
   margin: 0;
-  padding: 0.5rem 0;
+  padding: 0;
   border: 0;
-  background: none;
+  border-radius: 4px;
+  background: currentColor;
   color: var(--muted);
-  font: 500 1rem/1 system-ui, -apple-system, "Segoe UI", sans-serif;
+  opacity: 0.45;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: color var(--fade, 0.5s) ease;
+  transition: width 0.7s var(--ease-out), opacity 0.4s ease, color 0.4s ease;
 }
-@media (hover: none) {
-  /* A group that was tapped stays lit; the line shows that it's being kept */
-  .groups button[aria-pressed="true"] { text-decoration: underline 2px; text-underline-offset: 0.4em; }
-}
+.groups button::before { content: ""; position: absolute; inset: -18px -6px; } /* bigger tap area */
 .groups button:focus-visible { outline: 2px solid var(--fg); outline-offset: 4px; }
 .wall {
   margin: 0;
@@ -159,6 +169,10 @@ h1 {
 .skills-inner [data-lit="database"] .database { color: var(--database); }
 .skills-inner [data-lit="testing"] .testing { color: var(--testing); }
 .skills-inner [data-lit="tools"] .tools { color: var(--tools); }
+.skills-head[data-lit="backend"] .now .backend, .skills-head[data-lit="database"] .now .database,
+.skills-head[data-lit="testing"] .now .testing, .skills-head[data-lit="tools"] .now .tools { opacity: 1; transition: opacity 0.35s ease 0.12s; }
+[data-lit="backend"] .groups .backend, [data-lit="database"] .groups .database,
+[data-lit="testing"] .groups .testing, [data-lit="tools"] .groups .tools { width: 32px; opacity: 1; }
 /* Under the finger: its own color right away, before the rest of the group follows */
 .skills-inner .is-pressed { --fade: 0.12s; --wait: 0s; }
 .skills-inner .backend.is-pressed { color: var(--backend); }
@@ -186,6 +200,13 @@ h1 {
   -webkit-mask-composite: source-in;
   mask-image: var(--fade), var(--sides);
   mask-composite: intersect;
+  /* The mask repeats by default, and at sizes that aren't whole pixels its solid top came back as
+     a faint line along the photo's bottom edge. So: no repeating, and the last 2px are cut off
+     (the photo has already faded out completely there). */
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-clip-path: inset(0 0 2px);
+  clip-path: inset(0 0 2px);
 }
 
 .next {
@@ -214,8 +235,8 @@ h1 {
 }
 
 /* Page titles (Skills, Contact), styled like the name on page 1 (bold, tight) but smaller */
-.label.page-title {
-  margin-bottom: 1.25rem;
+.label.page-title { margin-bottom: 1.25rem; }
+.label.page-title, .now {
   color: var(--fg);
   font: 700 clamp(2rem, 5vw, 3rem)/1.05 system-ui, -apple-system, "Segoe UI", sans-serif;
   letter-spacing: -0.03em;
@@ -238,12 +259,13 @@ h1 {
 .say .line { display: block; } /* each half of a sentence starts on its own line */
 .mail { white-space: nowrap; }
 
-/* Links are plain with an underline at rest. On hover, and when tapped on phones, the app's
-   color rises from the underline into a box around the word. --fill is the app color, --on-fill the text on it. */
+/* Links are plain with an underline at rest. On hover, and when tapped on phones, a box in the app's
+   color appears around the word. --fill is the app color, --on-fill the text on it. */
 .say a {
   --fill: var(--fg);
   --on-fill: var(--bg);
   --paint: linear-gradient(var(--fill), var(--fill));
+  --line: linear-gradient(var(--muted), var(--muted));
   /* The word sits in the middle of its line: 0.1em from its first and last letter to the ends
      (--l and --r take off the empty space those letters carry themselves), and as much room
      above the letters as below them. The box grows out from there by the same amount per side. */
@@ -256,31 +278,31 @@ h1 {
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
+  background: var(--line) 0 100% / 100% 2px no-repeat;
   -webkit-tap-highlight-color: transparent;
-  transition: color 0.15s ease, z-index 0s 0.25s; /* stays above the comma next to it until the box is gone */
+  transition: color 0.18s ease, z-index 0s 0.3s; /* stays above the comma next to it until the box is gone */
 }
-/* The line and the box are one piece, so their edges always match. It lies over the sentence without
-   pushing it apart: the words stay where they are, and the comma after a name is covered cleanly. */
+/* The box is always there in its full shape, just invisible. It fades in as one piece while opening
+   slightly from its middle, so no edge ever moves through the letters. It lies over the sentence
+   without pushing it apart: the words stay where they are, and the comma after a name is covered. */
 .say a::before {
   content: "";
   position: absolute;
-  inset: 0;
+  inset: -0.1em -0.2em;
   z-index: -1;
-  /* Two layers: the app's color on top (no height until hovered), the line below it */
-  background-image: var(--paint), linear-gradient(var(--muted), var(--muted));
-  background-position: 0 100%;
-  background-repeat: no-repeat;
-  background-size: 100% 0, 100% 2px;
-  transition: inset 0.25s var(--ease-out), background-size 0.25s var(--ease-out), border-radius 0.25s var(--ease-out);
+  border-radius: 0.16em;
+  background: var(--paint);
+  opacity: 0;
+  transform: scale(0.92, 0.8);
+  transition: opacity 0.18s ease, transform 0.3s var(--ease-out);
 }
 @media (hover: hover) {
   .say a:hover { z-index: 1; color: var(--on-fill); transition-delay: 0s; }
-  .say a:hover::before { inset: -0.1em -0.2em; background-size: 100% 100%, 100% 0; border-radius: 0.16em; }
+  .say a:hover::before { opacity: 1; transform: none; }
 }
 .say a.is-pressed { z-index: 1; color: var(--on-fill); transition-delay: 0s; }
-.say a.is-pressed::before { inset: -0.1em -0.2em; background-size: 100% 100%, 100% 0; border-radius: 0.16em; }
-.say a:focus-visible { outline: none; }
-.say a:focus-visible::before, .copy:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+.say a.is-pressed::before { opacity: 1; transform: none; }
+.say a:focus-visible, .copy:focus-visible { outline: 2px solid var(--fg); outline-offset: 4px; }
 
 .say .email     { --l: 0.028em; --r: 0.037em; --fill: #0078d4; --on-fill: #fff; } /* Outlook */
 .say .whatsapp  { --l: 0.021em; --r: 0.018em; --fill: #25d366; --on-fill: #000; }
@@ -292,7 +314,7 @@ h1 {
 }
 /* Touch screens have no hover, so the app's color is already there in the line under the word */
 @media (hover: none) {
-  .say a::before { background-image: var(--paint), var(--paint); }
+  .say a { --line: var(--paint); }
   .say a::after { content: ""; position: absolute; inset: -0.24em -0.2em; } /* bigger tap area */
 }
 
@@ -566,11 +588,9 @@ footer {
   .portrait { width: min(11rem, 24svh); }
   h1 { font-size: clamp(2.25rem, 10vw, 3rem); margin-bottom: 0.75rem; }
   .role { text-wrap: balance; } /* no single word left on the second line */
-  /* The group names get a row of their own, big enough for a thumb */
-  .skills-head { flex-wrap: wrap; margin-bottom: 0.6rem; }
-  .groups { width: 100%; gap: 0; justify-content: space-between; }
-  .groups button { position: relative; padding: 0.95rem 0; font-size: 0.9375rem; }
-  .groups button::before { content: ""; position: absolute; inset: 0 -0.6rem; }
+  .skills-head { margin-bottom: 0.9rem; }
+  .skills-head .label.page-title, .now { font-size: min(2rem, 8.4vw); }
+  .groups { gap: 0.8rem; }
   .say { line-height: 1.65; }
   .wall { font-size: min(9vw, 4.25rem); line-height: 1.14; text-align: left; } /* too few names per line to stretch */
   footer { margin-top: 1rem; }
@@ -588,6 +608,14 @@ footer {
   .label { margin-bottom: 0.6rem; }
 }
 
+/* Very narrow phones: room for the longest group name next to the dots */
+@media (max-width: 22rem) {
+  .groups { gap: 0.55rem; }
+  .groups button { width: 6px; height: 6px; }
+  [data-lit="backend"] .groups .backend, [data-lit="database"] .groups .database,
+  [data-lit="testing"] .groups .testing, [data-lit="tools"] .groups .tools { width: 20px; }
+}
+
 /* Phones held sideways: side by side like on a computer, sized from the little height there is */
 @media (max-height: 27rem) and (orientation: landscape) {
   .page { padding-top: 1.25rem; padding-bottom: 1rem; }
@@ -597,10 +625,9 @@ footer {
   .portrait { width: 50vh; width: 50svh; }
   h1 { font-size: min(6.2vw, 3rem); margin-bottom: 0.6rem; }
   .role { font-size: 1.05rem; }
-  .label.page-title { font-size: 2rem; margin-bottom: 0.6rem; }
-  .skills-head { flex-wrap: nowrap; margin-bottom: 0.4rem; }
-  .groups { width: auto; gap: 1.5rem; }
-  .groups button { padding: 0.8rem 0; font-size: 0.9375rem; }
+  .label.page-title, .skills-head .label.page-title, .now { font-size: 2rem; }
+  .label.page-title { margin-bottom: 0.6rem; }
+  .skills-head { margin-bottom: 0.7rem; }
   .wall { font-size: min(4.2vw, 10vh); line-height: 1.15; text-align: justify; } /* fills four lines evenly */
   .say { font-size: min(4.6vw, 7.4vh); line-height: 1.5; }
   .next { margin-top: 0.5rem; }

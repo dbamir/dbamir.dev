@@ -44,33 +44,21 @@
   document.querySelector('.mail').replaceChildren(link, copy, status);
 })();
 
-// First page: the time in Istanbul, next to the city
-(() => {
-  const time = document.querySelector('.time');
-  const clock = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
-  const tick = () => {
-    const now = clock.format(new Date());
-    if (time.textContent !== now) time.textContent = now;
-  };
-  tick();
-  setInterval(tick, 5000);
-})();
-
 // Skills wall: while the page is open, one group after another lights up in its color.
-// Pointing at a skill or a group's name lights that group instead; tapping it keeps it lit
-// until it's tapped again. With Reduce Motion, nothing changes by itself.
+// Pointing at, clicking or tapping a skill or a group's dot lights that group. It stays a bit
+// longer, then the tour carries on from there. With Reduce Motion, nothing changes by itself.
 (() => {
   const page = document.getElementById('skills');
   const wall = page.querySelector('.wall');
-  const head = page.querySelector('.groups');
+  const head = page.querySelector('.skills-head');
   const buttons = [...head.querySelectorAll('button')];
   const names = [...wall.children];
   const groups = buttons.map((button) => button.dataset.group);
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const STEP = 2600; // ms each group stays lit
+  const HOLD = 4000; // ms a group stays lit after it was chosen by hand
   let turn = 0;
   let timer = 0;
-  let kept = null;
 
   let resting = false; // this page is on screen and has stopped moving
 
@@ -94,74 +82,67 @@
       else delete part.dataset.lit;
     }
   }
-  function play(from) {
-    clearInterval(timer);
-    if (kept) return light(kept, from);
-    if (reduceMotion.matches) return light(null);
-    light(groups[turn]);
-    timer = setInterval(() => {
+  // Lights the next group after a while, and so on
+  function wait(ms) {
+    clearTimeout(timer);
+    if (reduceMotion.matches) return;
+    timer = setTimeout(() => {
       turn = (turn + 1) % groups.length;
       light(groups[turn]);
-    }, STEP);
+      wait(STEP);
+    }, ms);
+  }
+  function choose(group, from) {
+    turn = groups.indexOf(group);
+    light(group, from);
+    if (resting) wait(HOLD);
   }
   const partOf = (target) => (target instanceof Element ? target.closest('.wall li, .groups button') : null);
   const groupOf = (target) => {
     const part = partOf(target);
     return part ? groups.find((group) => part.classList.contains(group)) : null;
   };
-  function keep(group, from) {
-    kept = group;
-    buttons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.group === kept)));
-    if (resting) play(from);
-    else light(kept || groups[turn]);
-  }
-  function point(event) {
-    if (event.pointerType !== 'mouse' || !resting) return;
-    const group = groupOf(event.target);
-    if (!group) return;
-    clearInterval(timer);
-    turn = groups.indexOf(group); // carries on from here afterwards
-    light(group);
-  }
   for (const part of [wall, head]) {
-    part.addEventListener('pointermove', point); // real mouse moves only, not the page sliding under it
-    part.addEventListener('pointerleave', (event) => { if (event.pointerType === 'mouse' && resting) play(); });
+    part.addEventListener('pointermove', (event) => { // real mouse moves only, not the page sliding under it
+      const group = event.pointerType === 'mouse' && resting && groupOf(event.target);
+      if (group) choose(group);
+    });
+    part.addEventListener('pointerleave', (event) => {
+      if (event.pointerType === 'mouse' && resting) wait(STEP);
+    });
+    part.addEventListener('click', (event) => {
+      const group = groupOf(event.target);
+      if (group) choose(group, partOf(event.target));
+    });
   }
-  page.addEventListener('click', (event) => {
-    const group = groupOf(event.target);
-    if (group) {
-      turn = groups.indexOf(group);
-      keep(kept === group ? null : group, partOf(event.target));
-    } else if (kept && !event.target.closest('a')) {
-      keep(null); // a tap next to the names lets go of the group
-    }
-  });
 
   // Runs only while this page is on screen and still. Its colors never change while the pages
   // are moving, which would make the slide stutter: they freeze when the page leaves and go
   // back to the first group once it's out of sight.
   const reset = () => {
     turn = 0;
-    light(kept || (reduceMotion.matches ? null : groups[0]));
+    light(reduceMotion.matches ? null : groups[0]);
   };
   reset();
   document.addEventListener('pagemove', () => {
     resting = false;
-    clearInterval(timer);
+    clearTimeout(timer);
   });
   document.addEventListener('pagerest', () => {
     resting = page.classList.contains('is-active');
-    if (resting) play();
+    if (resting) wait(STEP);
     else reset();
   });
 })();
 
 // Touch: whatever is under the finger reacts at once (.is-pressed in the CSS), like hovering does
 // with a mouse. A swipe that happens to start on a link doesn't set it off, and after a quick
-// tap it stays long enough to be seen.
+// tap it stays long enough to be seen. A tapped contact link opens once its color has fully
+// appeared and stood still for a moment.
 (() => {
   const WAIT = 60; // ms the finger has to rest before it counts as a press
   const SHOW = 420; // ms a press can be seen at least
+  const OPEN = 600; // ms from the tap to opening the link. Safari only allows it within a second.
   let press = null;
   let last = null; // the press before, which may still be showing
 
@@ -178,10 +159,18 @@
     if (press) hide(press);
     press = null;
   };
+  let opening = null; // the link that's about to open
+  const stopOpening = () => {
+    if (!opening) return;
+    clearTimeout(opening.wait);
+    hide(opening);
+    opening = null;
+  };
 
   document.addEventListener('touchstart', (event) => {
     cancel();
-    const part = event.target instanceof Element && event.target.closest('.say a, .copy, .next, .groups button, .wall li');
+    const part = event.target instanceof Element && event.target.closest('.say a, .copy, .next, .wall li');
+    if (opening && opening.part !== part) stopOpening(); // changed their mind
     if (!part || event.touches.length !== 1) return;
     if (last && last.part === part) clearTimeout(last.timer); // tapped again: the new press decides
     const { clientX: x, clientY: y } = event.touches[0];
@@ -196,11 +185,37 @@
     if (!press) return;
     const p = press;
     press = null;
+    p.endedAt = performance.now();
     show(p);
     p.timer = setTimeout(hide, Math.max(0, SHOW - (performance.now() - p.shownAt)), p);
   });
   document.addEventListener('touchcancel', cancel);
-  document.addEventListener('pagemove', cancel);
+  document.addEventListener('pagemove', () => { cancel(); stopOpening(); });
+
+  let ours = false; // the click below, not a finger's
+  const direct = new Set(); // links the browser didn't open when we asked: a tap opens them right away
+  document.addEventListener('click', (event) => {
+    const link = event.target instanceof Element && event.target.closest('.say a');
+    const p = last;
+    const tapped = link && !ours && p && p.part === link && performance.now() - p.endedAt < 700;
+    if (!tapped || direct.has(link)) return; // mouse and keyboard: opens as usual
+    if (opening) { // tapped again: open it now
+      clearTimeout(opening.wait);
+      opening = null;
+      return;
+    }
+    event.preventDefault();
+    clearTimeout(p.timer); // the color stays until the link has opened
+    opening = p;
+    p.wait = setTimeout(() => {
+      opening = null;
+      ours = true;
+      link.click(); // the real link, so it opens exactly like it always does
+      ours = false;
+      p.timer = setTimeout(hide, 300, p);
+      setTimeout(() => { if (document.visibilityState === 'visible') direct.add(link); }, 1500);
+    }, OPEN);
+  });
 })();
 
 // Page transitions: every move between pages plays the same smooth, fully controlled

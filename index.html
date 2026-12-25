@@ -29,7 +29,7 @@
           <div>
             <h1 class="reveal i0">Amir Arsalan Pajouhi</h1>
             <p class="role reveal i1">Computer Engineering student at Fenerbahçe University</p>
-            <p class="meta reveal i2">Istanbul, Turkey<span class="time"></span></p>
+            <p class="meta reveal i2">Istanbul, Turkey</p>
           </div>
           <div class="portrait-wrap reveal i1">
             <picture>
@@ -45,11 +45,13 @@
         <div class="skills-inner">
           <div class="skills-head reveal i0">
             <h2 class="label page-title" id="skills-title">Skills</h2>
+            <!-- The name of the group that's lit, next to the title. Screen readers get the names from the dots. -->
+            <p class="now" aria-hidden="true"><span class="backend">Backend</span><span class="database">Database</span><span class="testing">Testing</span><span class="tools">Tools</span></p>
             <div class="groups" role="group" aria-label="Highlight a group">
-              <button type="button" class="backend" data-group="backend" aria-pressed="false">Backend</button>
-              <button type="button" class="database" data-group="database" aria-pressed="false">Database</button>
-              <button type="button" class="testing" data-group="testing" aria-pressed="false">Testing</button>
-              <button type="button" class="tools" data-group="tools" aria-pressed="false">Tools</button>
+              <button type="button" class="backend" data-group="backend" aria-label="Backend"></button>
+              <button type="button" class="database" data-group="database" aria-label="Database"></button>
+              <button type="button" class="testing" data-group="testing" aria-label="Testing"></button>
+              <button type="button" class="tools" data-group="tools" aria-label="Tools"></button>
             </div>
           </div>
           <!-- All skills in one wall of big type. app.js lights up one group after another. -->
