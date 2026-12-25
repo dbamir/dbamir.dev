@@ -3,8 +3,7 @@
   --bg: #ffffff;
   --fg: #0a0a0a;
   --muted: #6e6e6e;
-  --card: #f5f5f7; /* cards and logo tiles on the skills page */
-  --tile-bg: #ffffff;
+  --line: #e6e6e6;
   --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -13,8 +12,7 @@
     --bg: #000000;
     --fg: #f2f2f2;
     --muted: #8c8c8c;
-    --card: #121214;
-    --tile-bg: #212125;
+    --line: #222222;
   }
 }
 
@@ -99,69 +97,38 @@ h1 {
 .meta { margin: 0.5rem 0 0; color: var(--muted); font: 1rem var(--mono); }
 .time { margin-left: 1.5ch; color: var(--fg); }
 
-/* Page 2: skills in four cards, each tool with its own logo in its own color.
-   --tile is the size of a logo tile; the spacing follows from it. */
-.skills-inner { width: 100%; max-width: 62rem; margin: auto; }
-.cards {
-  --tile: 4rem;
+/* Page 2: skills. Same width as the contact page, so the two titles line up. */
+.skills-inner { width: 100%; max-width: 50rem; margin: auto; }
+.skills { margin: 0; }
+.skills div {
   display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 1rem;
+  grid-template-columns: 8rem 1fr;
+  gap: 1.25rem;
+  padding: 1.15rem 0;
+  border-top: 1px solid var(--line);
+  font-size: 1.375rem;
 }
-.card { padding: 1.5rem 1.75rem 1.75rem; border-radius: 1.5rem; background: var(--card); }
-.backend { grid-column: span 7; }
-.database { grid-column: span 5; }
-.testing { grid-column: span 4; }
-.tools { grid-column: span 8; }
-.card h3 { margin: 0 0 1.5rem; font-size: 1.1875rem; font-weight: 600; line-height: 1.2; letter-spacing: -0.015em; }
-.card ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
-.testing ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.tools ul { grid-template-columns: repeat(7, minmax(0, 1fr)); }
-.card li {
+.skills div:last-child { border-bottom: 1px solid var(--line); }
+.skills dt { color: var(--muted); font: 1.0625rem/2.05 var(--mono); }
+/* Each skill sits before a "·". When a row wraps, the list is pulled left by one
+   dot's width and the overflow is cut off, so no line ever starts with a stray dot,
+   and a skill name never breaks across two lines. */
+.skills dd { margin: 0; overflow: hidden; }
+.skills ul {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  font-size: 0.875rem;
-  font-weight: 500;
-  line-height: 1.25;
-  letter-spacing: -0.01em;
+  flex-wrap: wrap;
+  margin: 0 0 0 -1em;
+  padding: 0;
+  list-style: none;
 }
-.tile {
-  display: grid;
-  place-items: center;
-  width: var(--tile);
-  height: var(--tile);
-  margin-bottom: 0.7rem;
-  border-radius: calc(var(--tile) * 0.25);
-  background: var(--tile-bg);
-  color: var(--logo);
+.skills li { white-space: nowrap; }
+.skills li::before {
+  content: "·";
+  content: "·" / ""; /* screen readers skip the dot */
+  display: inline-block;
+  width: 1em;
+  text-align: center;
 }
-.tile svg { display: block; width: calc(var(--tile) * 0.56); height: calc(var(--tile) * 0.56); fill: currentColor; }
-.mysql .tile svg { width: calc(var(--tile) * 0.74); height: calc(var(--tile) * 0.74); } /* a wide logo, so it needs more room */
-.tile .stroke { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-
-/* Each tool's own color */
-.java { --logo: #e76f00; }
-.springboot, .springsecurity, .spring { --logo: #6db33f; }
-.rest { --logo: #0a84ff; }
-.mysql { --logo: #4479a1; }
-.postgresql { --logo: #4169e1; }
-.hibernate { --logo: #bc9d5c; }
-.junit5 { --logo: #25a162; }
-.mockito { --logo: #78a641; }
-.git { --logo: #f05032; }
-.github, .linux { --logo: var(--fg); }
-.docker { --logo: #2496ed; }
-.cicd { --logo: #8957e5; }
-.apachemaven { --logo: #c71a36; }
-.postman { --logo: #ff6c37; }
-@media (prefers-color-scheme: dark) {
-  .mysql { --logo: #5b9bc9; }
-  .postgresql { --logo: #6c8cf5; }
-  .apachemaven { --logo: #e8405a; }
-  .cicd { --logo: #a57bf0; }
-}
-
 .portrait {
   display: block;
   width: clamp(14rem, 30vw, 25rem);
@@ -525,14 +492,6 @@ footer {
   .crash-404, .crash-cursor, .glitch, .glitch::before, .glitch::after { animation: none; }
 }
 
-/* Narrow windows and tablets: backend and database get a full row each */
-@media (max-width: 62rem) {
-  .cards { --tile: 3.25rem; }
-  .backend, .database { grid-column: span 12; }
-  .card { padding: 1.25rem 1.5rem 1.4rem; }
-  .card h3 { margin-bottom: 1rem; }
-}
-
 /* Phones */
 @media (max-width: 48rem) {
   .dots { display: none; } /* on phones you swipe; the dots would sit on top of the text */
@@ -540,20 +499,9 @@ footer {
   .portrait-wrap { order: -1; }
   .portrait { width: min(11rem, 24svh); }
   h1 { font-size: clamp(2.25rem, 10vw, 3rem); margin-bottom: 0.75rem; }
-  .cards { --tile: 2.4rem; gap: 0.5rem; }
-  .card { padding: 0.75rem 0.7rem 0.8rem; border-radius: 1.1rem; }
-  .card h3 { margin: 0 0 0.6rem; font-size: 0.9375rem; }
-  .card ul { gap: 0.6rem 0.2rem; }
-  .card li { font-size: clamp(0.66rem, 3vw, 0.875rem); letter-spacing: -0.02em; }
-  .tile { margin-bottom: 0.35rem; }
-  .testing ul { grid-template-columns: 1fr; }
-  .tools ul { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .skills div { font-size: 0.875rem; grid-template-columns: 4.75rem 1fr; gap: 0.75rem; padding: 0.3rem 0; }
+  .skills dt { font-size: 0.8125rem; line-height: 1.95; }
   footer { margin-top: 1rem; }
-}
-@supports (height: 1svh) {
-  @media (max-width: 48rem) {
-    .cards { --tile: clamp(1.8rem, 6svh, 4rem); }
-  }
 }
 /* Small phones */
 @media (max-width: 48rem) and (max-height: 620px) {
@@ -561,18 +509,6 @@ footer {
   h1 { font-size: 2.1rem; }
   .role { font-size: 1rem; }
   .label { margin-bottom: 0.6rem; }
-  .label.page-title { margin-bottom: 0.8rem; }
-  .cards { --tile: 1.75rem; gap: 0.4rem; }
-  .card { padding: 0.55rem 0.65rem 0.6rem; }
-  .card h3 { margin-bottom: 0.4rem; }
-}
-
-/* Very narrow phones */
-@media (max-width: 22rem) {
-  .card li { font-size: 0.65rem; }
-  .card h3 { font-size: 0.8125rem; }
-  .testing { grid-column: span 3; }
-  .tools { grid-column: span 9; }
 }
 
 /* Glide-in order of each block (classes instead of inline styles, which the security policy blocks) */
