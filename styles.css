@@ -3,7 +3,14 @@
   --bg: #ffffff;
   --fg: #0a0a0a;
   --muted: #6e6e6e;
-  --line: #e6e6e6;
+
+  /* Skills page: one color per group, and the quiet color of the groups that aren't lit */
+  --backend: #e2182f;
+  --database: #0873c4;
+  --testing: #00824a;
+  --tools: #8f3fb0;
+  --quiet: #b9b9b9;
+
   --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -12,7 +19,12 @@
     --bg: #000000;
     --fg: #f2f2f2;
     --muted: #8c8c8c;
-    --line: #222222;
+
+    --backend: #ff4052;
+    --database: #2e9dff;
+    --testing: #16c172;
+    --tools: #b565dd;
+    --quiet: #484848;
   }
 }
 
@@ -97,38 +109,44 @@ h1 {
 .meta { margin: 0.5rem 0 0; color: var(--muted); font: 1rem var(--mono); }
 .time { margin-left: 1.5ch; color: var(--fg); }
 
-/* Page 2: skills. Same width as the contact page, so the two titles line up. */
-.skills-inner { width: 100%; max-width: 50rem; margin: auto; }
-.skills { margin: 0; }
-.skills div {
-  display: grid;
-  grid-template-columns: 8rem 1fr;
-  gap: 1.25rem;
-  padding: 1.15rem 0;
-  border-top: 1px solid var(--line);
-  font-size: 1.375rem;
+/* Page 2: every skill in one wall of big type */
+.skills-inner { width: 100%; max-width: 80rem; margin: auto; }
+.skills-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 1.5rem; }
+.skills-head .label.page-title { margin: 0; }
+.groups { display: flex; gap: 1.5rem; }
+.groups button {
+  margin: 0;
+  padding: 0.5rem 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: 500 1rem/1 system-ui, -apple-system, "Segoe UI", sans-serif;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.5s ease;
 }
-.skills div:last-child { border-bottom: 1px solid var(--line); }
-.skills dt { color: var(--muted); font: 1.0625rem/2.05 var(--mono); }
-/* Each skill sits before a "·". When a row wraps, the list is pulled left by one
-   dot's width and the overflow is cut off, so no line ever starts with a stray dot,
-   and a skill name never breaks across two lines. */
-.skills dd { margin: 0; overflow: hidden; }
-.skills ul {
-  display: flex;
-  flex-wrap: wrap;
-  margin: 0 0 0 -1em;
+.groups button:focus-visible { outline: 2px solid var(--fg); outline-offset: 4px; }
+.wall {
+  margin: 0;
   padding: 0;
   list-style: none;
+  font-size: min(6.1vw, 5.75rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.045em;
+  text-align: justify; /* both edges line up, like a poster */
+  word-spacing: 0.22em; /* names stand further apart than the words inside them */
 }
-.skills li { white-space: nowrap; }
-.skills li::before {
-  content: "·";
-  content: "·" / ""; /* screen readers skip the dot */
-  display: inline-block;
-  width: 1em;
-  text-align: center;
+@supports (height: 1svh) {
+  .wall { font-size: min(6.1vw, 5.75rem, 11.5svh); }
 }
+.wall li { display: inline-block; white-space: nowrap; word-spacing: 0; transition: color 0.5s ease; }
+.wall[data-lit] li { color: var(--quiet); }
+.skills-inner [data-lit="backend"] .backend { color: var(--backend); }
+.skills-inner [data-lit="database"] .database { color: var(--database); }
+.skills-inner [data-lit="testing"] .testing { color: var(--testing); }
+.skills-inner [data-lit="tools"] .tools { color: var(--tools); }
+
 .portrait {
   display: block;
   width: clamp(14rem, 30vw, 25rem);
@@ -499,9 +517,16 @@ footer {
   .portrait-wrap { order: -1; }
   .portrait { width: min(11rem, 24svh); }
   h1 { font-size: clamp(2.25rem, 10vw, 3rem); margin-bottom: 0.75rem; }
-  .skills div { font-size: 0.875rem; grid-template-columns: 4.75rem 1fr; gap: 0.75rem; padding: 0.3rem 0; }
-  .skills dt { font-size: 0.8125rem; line-height: 1.95; }
+  .skills-head { margin-bottom: 1rem; }
+  .groups { gap: 0.75rem; }
+  .groups button { font-size: 0.8125rem; }
+  .wall { font-size: min(9vw, 4.25rem); line-height: 1.14; text-align: left; } /* too few names per line to stretch */
   footer { margin-top: 1rem; }
+}
+@supports (height: 1svh) {
+  @media (max-width: 48rem) {
+    .wall { font-size: min(9vw, 4.25rem, 5.4svh); }
+  }
 }
 /* Small phones */
 @media (max-width: 48rem) and (max-height: 620px) {
@@ -509,6 +534,12 @@ footer {
   h1 { font-size: 2.1rem; }
   .role { font-size: 1rem; }
   .label { margin-bottom: 0.6rem; }
+}
+
+/* Very narrow phones: the group names go under the title */
+@media (max-width: 22rem) {
+  .skills-head { flex-wrap: wrap; margin-bottom: 0.75rem; }
+  .groups { width: 100%; justify-content: space-between; }
 }
 
 /* Glide-in order of each block (classes instead of inline styles, which the security policy blocks) */

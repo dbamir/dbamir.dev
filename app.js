@@ -56,6 +56,74 @@
   setInterval(tick, 5000);
 })();
 
+// Skills wall: while the page is open, one group after another lights up in its color.
+// Pointing at a skill or a group's name lights that group instead; tapping it keeps it lit
+// until it's tapped again. With Reduce Motion, nothing changes by itself.
+(() => {
+  const page = document.getElementById('skills');
+  const wall = page.querySelector('.wall');
+  const head = page.querySelector('.groups');
+  const buttons = [...head.querySelectorAll('button')];
+  const groups = buttons.map((button) => button.dataset.group);
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const STEP = 2600; // ms each group stays lit
+  let turn = 0;
+  let timer = 0;
+  let kept = null;
+
+  function light(group) {
+    for (const part of [wall, head]) {
+      if (group) part.dataset.lit = group;
+      else delete part.dataset.lit;
+    }
+  }
+  function play() {
+    clearInterval(timer);
+    if (kept) return light(kept);
+    if (reduceMotion.matches) return light(null);
+    light(groups[turn]);
+    timer = setInterval(() => {
+      turn = (turn + 1) % groups.length;
+      light(groups[turn]);
+    }, STEP);
+  }
+  const groupOf = (target) => {
+    const part = target instanceof Element && target.closest('.wall li, .groups button');
+    return part ? groups.find((group) => part.classList.contains(group)) : null;
+  };
+  function point(event) {
+    if (event.pointerType !== 'mouse') return;
+    const group = groupOf(event.target);
+    if (!group) return;
+    clearInterval(timer);
+    turn = groups.indexOf(group); // carries on from here afterwards
+    light(group);
+  }
+  for (const part of [wall, head]) {
+    part.addEventListener('pointerover', point);
+    part.addEventListener('pointerleave', (event) => { if (event.pointerType === 'mouse') play(); });
+    part.addEventListener('click', (event) => {
+      const group = groupOf(event.target);
+      if (!group) return;
+      kept = kept === group ? null : group;
+      turn = groups.indexOf(group);
+      buttons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.group === kept)));
+      play();
+    });
+  }
+
+  // Runs only while this page is the one on screen, starting from the first group each time.
+  let open = false;
+  new MutationObserver(() => {
+    const now = page.classList.contains('is-active');
+    if (now === open) return;
+    open = now;
+    turn = 0;
+    if (open) play();
+    else clearInterval(timer);
+  }).observe(page, { attributes: true, attributeFilter: ['class'] });
+})();
+
 // Page transitions: every move between pages plays the same smooth, fully controlled
 // animation, whether it comes from a mouse wheel, trackpad, swipe, key, link or page dot.
 // Nothing can be dragged or scrolled by hand.

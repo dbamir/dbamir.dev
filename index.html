@@ -43,13 +43,35 @@
 
       <section class="page" id="skills" aria-labelledby="skills-title">
         <div class="skills-inner">
-          <h2 class="label page-title reveal i0" id="skills-title">Skills</h2>
-          <dl class="skills reveal i1">
-            <div><dt>backend</dt><dd><ul><li>Java</li><li>Spring Boot</li><li>Spring Security</li><li>REST APIs</li></ul></dd></div>
-            <div><dt>database</dt><dd><ul><li>MySQL</li><li>PostgreSQL</li><li>Spring Data JPA</li><li>Hibernate</li></ul></dd></div>
-            <div><dt>testing</dt><dd><ul><li>JUnit</li><li>Mockito</li></ul></dd></div>
-            <div><dt>tools</dt><dd><ul><li>Git</li><li>GitHub</li><li>Docker</li><li>CI/CD</li><li>Maven</li><li>Postman</li><li>Linux</li></ul></dd></div>
-          </dl>
+          <div class="skills-head reveal i0">
+            <h2 class="label page-title" id="skills-title">Skills</h2>
+            <div class="groups" role="group" aria-label="Highlight a group">
+              <button type="button" class="backend" data-group="backend" aria-pressed="false">Backend</button>
+              <button type="button" class="database" data-group="database" aria-pressed="false">Database</button>
+              <button type="button" class="testing" data-group="testing" aria-pressed="false">Testing</button>
+              <button type="button" class="tools" data-group="tools" aria-pressed="false">Tools</button>
+            </div>
+          </div>
+          <!-- All skills in one wall of big type. app.js lights up one group after another. -->
+          <ul class="wall reveal i1">
+            <li class="backend">Java</li>
+            <li class="backend">Spring Boot</li>
+            <li class="backend">Spring Security</li>
+            <li class="backend">REST APIs</li>
+            <li class="database">MySQL</li>
+            <li class="database">PostgreSQL</li>
+            <li class="database">Spring Data JPA</li>
+            <li class="database">Hibernate</li>
+            <li class="testing">JUnit</li>
+            <li class="testing">Mockito</li>
+            <li class="tools">Git</li>
+            <li class="tools">GitHub</li>
+            <li class="tools">Docker</li>
+            <li class="tools">CI/CD</li>
+            <li class="tools">Maven</li>
+            <li class="tools">Postman</li>
+            <li class="tools">Linux</li>
+          </ul>
         </div>
         <a class="next reveal i2" href="#contact">contact<span aria-hidden="true">↓</span></a>
       </section>
