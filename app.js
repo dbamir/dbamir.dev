@@ -1,4 +1,4 @@
-// Contact page: the email becomes a link with a copy icon, and a line tells the time in Istanbul.
+// Contact page: the email becomes a link with a copy icon.
 // This runs first, so the pages below are measured with their final text.
 (() => {
   // The email is put together here instead of being written in the HTML,
@@ -42,18 +42,48 @@
   });
 
   document.querySelector('.mail').replaceChildren(link, copy, status);
+})();
 
-  // Late at night it also says not to expect an answer before morning.
-  const now = document.querySelector('.now');
+// First page: the time in Istanbul, next to the city
+(() => {
+  const time = document.querySelector('.time');
   const clock = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
-  function tellTime() {
-    const time = clock.format(new Date());
-    const asleep = Number(time.slice(0, 2)) < 8;
-    const text = `It’s ${time} in Istanbul` + (asleep ? ', so I’ll probably reply in the morning.' : ' right now.');
-    if (now.textContent !== text) now.textContent = text;
+  const tick = () => {
+    const now = clock.format(new Date());
+    if (time.textContent !== now) time.textContent = now;
+  };
+  tick();
+  setInterval(tick, 5000);
+})();
+
+// Skills map: pointing at a line, a station or the key keeps that line and fades the others.
+// Tapping a line in the key keeps it lit until it's tapped again.
+(() => {
+  const map = document.querySelector('.map');
+  const parts = [...map.querySelectorAll('.ln, .st, .key button')];
+  const buttons = [...map.querySelectorAll('.key button')];
+  const names = buttons.map((button) => button.dataset.line);
+  let kept = null;
+
+  function light(lines) {
+    for (const part of parts) part.classList.toggle('off', lines.length > 0 && !lines.some((name) => part.classList.contains(name)));
   }
-  tellTime();
-  setInterval(tellTime, 5000);
+  const reset = () => light(kept ? [kept] : []);
+
+  map.addEventListener('pointerover', (event) => {
+    if (event.pointerType !== 'mouse') return;
+    const part = event.target.closest('.ln, .st, .key button');
+    if (part) light(names.filter((name) => part.classList.contains(name)));
+    else reset();
+  });
+  map.addEventListener('pointerleave', reset);
+  for (const button of buttons) {
+    button.addEventListener('click', () => {
+      kept = kept === button.dataset.line ? null : button.dataset.line;
+      buttons.forEach((other) => other.setAttribute('aria-pressed', String(other.dataset.line === kept)));
+      reset();
+    });
+  }
 })();
 
 // Page transitions: every move between pages plays the same smooth, fully controlled
