@@ -44,6 +44,89 @@
   document.querySelector('.mail').replaceChildren(link, copy, status);
 })();
 
+// First page: the description types itself out as fast as I really type, once per visit.
+// The speed is my best 60-second test on Monkeytype, so it updates by itself after a new record.
+// If Monkeytype can't be reached, the number in the HTML is used. With Reduce Motion, the
+// description is simply there.
+(() => {
+  const PROFILE = 'https://api.monkeytype.com/users/amirpzq/profile';
+  const TEST = '60'; // seconds: 15, 30, 60 or 120. The HTML says which one it is, too.
+  const START = 700; // ms before the first letter, while the page is still gliding in
+  const page = document.getElementById('about');
+  const role = page.querySelector('.role');
+  const number = page.querySelector('.wpm');
+  let speed = Number(number.textContent); // words per minute
+
+  fetch(PROFILE, { credentials: 'omit', referrerPolicy: 'no-referrer' })
+    .then((answer) => answer.json())
+    .then(({ data }) => {
+      const best = Math.max(...data.personalBests.time[TEST].map((test) => test.wpm));
+      if (!(best >= 20 && best <= 300)) return;
+      speed = best;
+      number.textContent = Math.round(best);
+    })
+    .catch(() => {}); // keep the number we have
+
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  const text = role.textContent;
+  const typed = document.createElement('span');
+  const rest = document.createElement('span');
+  typed.className = 'typed is-idle';
+  rest.className = 'rest';
+  let count = 0; // letters typed so far
+  let timer = 0;
+  let frame = 0;
+  let done = false;
+
+  const show = () => {
+    typed.textContent = text.slice(0, count);
+    rest.textContent = text.slice(count);
+  };
+  const stop = () => {
+    clearTimeout(timer);
+    cancelAnimationFrame(frame);
+  };
+  const finish = () => {
+    stop();
+    done = true;
+    role.textContent = text;
+  };
+  function type() {
+    typed.classList.remove('is-idle');
+    let last = performance.now();
+    let letters = count;
+    const step = (now) => {
+      // One word counts as five letters, like in every typing test. After a pause (the tab was
+      // in the background) it goes on where it was.
+      letters += Math.min(250, Math.max(0, now - last)) * speed * 5 / 60000;
+      last = now;
+      const next = Math.min(text.length, Math.floor(letters));
+      if (next !== count) {
+        count = next;
+        show();
+      }
+      if (count < text.length) {
+        frame = requestAnimationFrame(step);
+        return;
+      }
+      typed.classList.add('is-idle'); // the cursor blinks once more, then it's gone
+      timer = setTimeout(finish, 1500);
+    };
+    frame = requestAnimationFrame(step);
+  }
+
+  show();
+  role.replaceChildren(typed, rest);
+  // Nothing changes while the pages are moving. Whoever left halfway finds the whole line later.
+  document.addEventListener('pagemove', stop);
+  document.addEventListener('pagerest', () => {
+    if (done) return;
+    if (page.classList.contains('is-active')) timer = setTimeout(type, count ? 0 : START);
+    else if (count) finish();
+  });
+})();
+
 // Skills wall: while the page is open, one group after another lights up in its color.
 // Pointing at, clicking or tapping a skill or a group's dot lights that group. It stays a bit
 // longer, then the tour carries on from there. With Reduce Motion, nothing changes by itself.
