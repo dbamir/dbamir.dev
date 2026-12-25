@@ -64,6 +64,7 @@
   const wall = page.querySelector('.wall');
   const head = page.querySelector('.groups');
   const buttons = [...head.querySelectorAll('button')];
+  const names = [...wall.children];
   const groups = buttons.map((button) => button.dataset.group);
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const STEP = 2600; // ms each group stays lit
@@ -73,16 +74,29 @@
 
   let resting = false; // this page is on screen and has stopped moving
 
-  function light(group) {
+  // from: the tapped name. The color then starts there and spreads outwards to the rest of its group.
+  function light(group, from) {
     if (wall.dataset.lit === (group || undefined)) return;
+    const middle = (el) => {
+      const box = el.getBoundingClientRect();
+      return [box.x + box.width / 2, box.y + box.height / 2];
+    };
+    const start = from && middle(from);
+    const waits = names.map((name) => {
+      if (!start || !name.classList.contains(group)) return 0;
+      const [x, y] = middle(name);
+      return Math.min(260, Math.round(Math.hypot(x - start[0], y - start[1]) * 0.8)); // ms
+    });
+    names.forEach((name, i) => name.style.setProperty('--wait', `${waits[i]}ms`));
+    for (const part of [wall, head]) part.style.setProperty('--fade', start ? '0.22s' : '0.5s');
     for (const part of [wall, head]) {
       if (group) part.dataset.lit = group;
       else delete part.dataset.lit;
     }
   }
-  function play() {
+  function play(from) {
     clearInterval(timer);
-    if (kept) return light(kept);
+    if (kept) return light(kept, from);
     if (reduceMotion.matches) return light(null);
     light(groups[turn]);
     timer = setInterval(() => {
@@ -90,10 +104,17 @@
       light(groups[turn]);
     }, STEP);
   }
+  const partOf = (target) => (target instanceof Element ? target.closest('.wall li, .groups button') : null);
   const groupOf = (target) => {
-    const part = target instanceof Element && target.closest('.wall li, .groups button');
+    const part = partOf(target);
     return part ? groups.find((group) => part.classList.contains(group)) : null;
   };
+  function keep(group, from) {
+    kept = group;
+    buttons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.group === kept)));
+    if (resting) play(from);
+    else light(kept || groups[turn]);
+  }
   function point(event) {
     if (event.pointerType !== 'mouse' || !resting) return;
     const group = groupOf(event.target);
@@ -105,16 +126,16 @@
   for (const part of [wall, head]) {
     part.addEventListener('pointermove', point); // real mouse moves only, not the page sliding under it
     part.addEventListener('pointerleave', (event) => { if (event.pointerType === 'mouse' && resting) play(); });
-    part.addEventListener('click', (event) => {
-      const group = groupOf(event.target);
-      if (!group) return;
-      kept = kept === group ? null : group;
-      turn = groups.indexOf(group);
-      buttons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.group === kept)));
-      if (resting) play();
-      else light(kept || group);
-    });
   }
+  page.addEventListener('click', (event) => {
+    const group = groupOf(event.target);
+    if (group) {
+      turn = groups.indexOf(group);
+      keep(kept === group ? null : group, partOf(event.target));
+    } else if (kept && !event.target.closest('a')) {
+      keep(null); // a tap next to the names lets go of the group
+    }
+  });
 
   // Runs only while this page is on screen and still. Its colors never change while the pages
   // are moving, which would make the slide stutter: they freeze when the page leaves and go
@@ -133,6 +154,53 @@
     if (resting) play();
     else reset();
   });
+})();
+
+// Touch: whatever is under the finger reacts at once (.is-pressed in the CSS), like hovering does
+// with a mouse. A swipe that happens to start on a link doesn't set it off, and after a quick
+// tap it stays long enough to be seen.
+(() => {
+  const WAIT = 60; // ms the finger has to rest before it counts as a press
+  const SHOW = 420; // ms a press can be seen at least
+  let press = null;
+  let last = null; // the press before, which may still be showing
+
+  const show = (p) => {
+    clearTimeout(p.timer);
+    p.shownAt ??= performance.now();
+    p.part.classList.add('is-pressed');
+  };
+  const hide = (p) => {
+    clearTimeout(p.timer);
+    p.part.classList.remove('is-pressed');
+  };
+  const cancel = () => {
+    if (press) hide(press);
+    press = null;
+  };
+
+  document.addEventListener('touchstart', (event) => {
+    cancel();
+    const part = event.target instanceof Element && event.target.closest('.say a, .copy, .next, .groups button, .wall li');
+    if (!part || event.touches.length !== 1) return;
+    if (last && last.part === part) clearTimeout(last.timer); // tapped again: the new press decides
+    const { clientX: x, clientY: y } = event.touches[0];
+    const p = press = last = { part, x, y };
+    p.timer = setTimeout(show, WAIT, p);
+  }, { passive: true });
+  document.addEventListener('touchmove', (event) => {
+    const t = event.touches[0];
+    if (press && Math.hypot(t.clientX - press.x, t.clientY - press.y) > 10) cancel();
+  }, { passive: true });
+  document.addEventListener('touchend', () => {
+    if (!press) return;
+    const p = press;
+    press = null;
+    show(p);
+    p.timer = setTimeout(hide, Math.max(0, SHOW - (performance.now() - p.shownAt)), p);
+  });
+  document.addEventListener('touchcancel', cancel);
+  document.addEventListener('pagemove', cancel);
 })();
 
 // Page transitions: every move between pages plays the same smooth, fully controlled
@@ -298,7 +366,8 @@
   }, { passive: false });
 
   // Touch: the page never follows the finger. A swipe up or down simply plays
-  // the same controlled glide as on a computer.
+  // the same controlled glide as on a computer. It starts as soon as the swipe is clear,
+  // without waiting for the finger to lift. One swipe turns one page, however long it is.
   const zoomedIn = () => window.visualViewport && visualViewport.scale > 1.01;
   let touch = null;
 
@@ -310,6 +379,12 @@
   deck.addEventListener('touchmove', (event) => {
     event.preventDefault(); // nothing moves under the finger
     if (event.touches.length !== 1) touch = null; // two fingers: not a swipe
+    if (!touch) return;
+    const dy = event.touches[0].clientY - touch.y0;
+    const dx = event.touches[0].clientX - touch.x0;
+    if (Math.abs(dy) < 28 || Math.abs(dy) < Math.abs(dx) * 1.2) return;
+    touch = null;
+    step(dy < 0 ? 1 : -1);
   }, { passive: false });
 
   // No pinch-zooming anywhere: Safari ignores the viewport tag's user-scalable=no,

@@ -122,7 +122,11 @@ h1 {
   font: 500 1rem/1 system-ui, -apple-system, "Segoe UI", sans-serif;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: color 0.5s ease;
+  transition: color var(--fade, 0.5s) ease;
+}
+@media (hover: none) {
+  /* A group that was tapped stays lit; the line shows that it's being kept */
+  .groups button[aria-pressed="true"] { text-decoration: underline 2px; text-underline-offset: 0.4em; }
 }
 .groups button:focus-visible { outline: 2px solid var(--fg); outline-offset: 4px; }
 .wall {
@@ -141,12 +145,26 @@ h1 {
 @supports (height: 1svh) {
   .wall { font-size: min(5.8vw, 5.5rem, 11svh); }
 }
-.wall li { display: inline-block; white-space: nowrap; word-spacing: 0; transition: color 0.5s ease; }
+.wall li {
+  display: inline-block;
+  white-space: nowrap;
+  word-spacing: 0;
+  -webkit-tap-highlight-color: transparent;
+  /* After a tap the color comes faster (--fade) and spreads outwards from the finger (--wait) */
+  transition: color var(--fade, 0.5s) ease var(--wait, 0s), transform 0.3s var(--ease-out);
+}
+.wall li.is-pressed { transform: scale(0.95); }
 .wall[data-lit] li { color: var(--quiet); }
 .skills-inner [data-lit="backend"] .backend { color: var(--backend); }
 .skills-inner [data-lit="database"] .database { color: var(--database); }
 .skills-inner [data-lit="testing"] .testing { color: var(--testing); }
 .skills-inner [data-lit="tools"] .tools { color: var(--tools); }
+/* Under the finger: its own color right away, before the rest of the group follows */
+.skills-inner .is-pressed { --fade: 0.12s; --wait: 0s; }
+.skills-inner .backend.is-pressed { color: var(--backend); }
+.skills-inner .database.is-pressed { color: var(--database); }
+.skills-inner .testing.is-pressed { color: var(--testing); }
+.skills-inner .tools.is-pressed { color: var(--tools); }
 
 .portrait {
   display: block;
@@ -171,6 +189,7 @@ h1 {
 }
 
 .next {
+  position: relative;
   align-self: center;
   display: flex;
   flex-direction: column;
@@ -181,8 +200,13 @@ h1 {
   font: 0.8125rem var(--mono);
   letter-spacing: 0.12em;
   text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
 }
-.next:hover { color: var(--fg); }
+.next::before { content: ""; position: absolute; inset: -0.9rem -1.5rem -0.75rem; } /* bigger tap area */
+@media (hover: hover) {
+  .next:hover { color: var(--fg); }
+}
+.next.is-pressed { color: var(--fg); }
 .next span { animation: nudge 1.8s ease-in-out infinite; }
 @keyframes nudge {
   0%, 100% { transform: translateY(0); }
@@ -214,7 +238,7 @@ h1 {
 .say .line { display: block; } /* each half of a sentence starts on its own line */
 .mail { white-space: nowrap; }
 
-/* Links are plain with an underline at rest. On hover, and while pressed on phones, the app's
+/* Links are plain with an underline at rest. On hover, and when tapped on phones, the app's
    color rises from the underline into a box around the word. --fill is the app color, --on-fill the text on it. */
 .say a {
   --fill: var(--fg);
@@ -253,8 +277,8 @@ h1 {
   .say a:hover { z-index: 1; color: var(--on-fill); transition-delay: 0s; }
   .say a:hover::before { inset: -0.1em -0.2em; background-size: 100% 100%, 100% 0; border-radius: 0.16em; }
 }
-.say a:active { z-index: 1; color: var(--on-fill); transition-delay: 0s; }
-.say a:active::before { inset: -0.1em -0.2em; background-size: 100% 100%, 100% 0; border-radius: 0.16em; }
+.say a.is-pressed { z-index: 1; color: var(--on-fill); transition-delay: 0s; }
+.say a.is-pressed::before { inset: -0.1em -0.2em; background-size: 100% 100%, 100% 0; border-radius: 0.16em; }
 .say a:focus-visible { outline: none; }
 .say a:focus-visible::before, .copy:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
 
@@ -265,6 +289,11 @@ h1 {
 .say .instagram { --l: 0.062em; --r: 0.037em; --on-fill: #fff; --paint: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888); }
 @media (prefers-color-scheme: dark) {
   .say .github { --fill: #f0f6fc; --on-fill: #0d1117; } /* GitHub's dark-on-light */
+}
+/* Touch screens have no hover, so the app's color is already there in the line under the word */
+@media (hover: none) {
+  .say a::before { background-image: var(--paint), var(--paint); }
+  .say a::after { content: ""; position: absolute; inset: -0.24em -0.2em; } /* bigger tap area */
 }
 
 /* The copy icon scales with the sentence like a letter. After copying, it's a checkmark for a moment. */
@@ -283,7 +312,7 @@ h1 {
   vertical-align: -0.03em;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: color 0.18s ease;
+  transition: color 0.18s ease, transform 0.3s var(--ease-out);
 }
 .copy::before { content: ""; position: absolute; inset: -0.55em -0.6em -0.55em -0.16em; } /* bigger tap area */
 .copy svg {
@@ -302,7 +331,8 @@ h1 {
 @media (hover: hover) {
   .copy:hover { color: var(--fg); }
 }
-.copy:active, .copy.is-copied { color: var(--fg); }
+.copy:active, .copy.is-pressed, .copy.is-copied { color: var(--fg); }
+.copy.is-pressed { transform: scale(0.82); }
 
 /* Read by screen readers, never shown */
 .sr-only {
@@ -535,9 +565,13 @@ footer {
   .portrait-wrap { order: -1; }
   .portrait { width: min(11rem, 24svh); }
   h1 { font-size: clamp(2.25rem, 10vw, 3rem); margin-bottom: 0.75rem; }
-  .skills-head { margin-bottom: 1rem; }
-  .groups { gap: 0.75rem; }
-  .groups button { font-size: 0.8125rem; }
+  .role { text-wrap: balance; } /* no single word left on the second line */
+  /* The group names get a row of their own, big enough for a thumb */
+  .skills-head { flex-wrap: wrap; margin-bottom: 0.6rem; }
+  .groups { width: 100%; gap: 0; justify-content: space-between; }
+  .groups button { position: relative; padding: 0.95rem 0; font-size: 0.9375rem; }
+  .groups button::before { content: ""; position: absolute; inset: 0 -0.6rem; }
+  .say { line-height: 1.65; }
   .wall { font-size: min(9vw, 4.25rem); line-height: 1.14; text-align: left; } /* too few names per line to stretch */
   footer { margin-top: 1rem; }
 }
@@ -554,10 +588,29 @@ footer {
   .label { margin-bottom: 0.6rem; }
 }
 
-/* Very narrow phones: the group names go under the title */
-@media (max-width: 22rem) {
-  .skills-head { flex-wrap: wrap; margin-bottom: 0.75rem; }
-  .groups { width: 100%; justify-content: space-between; }
+/* Phones held sideways: side by side like on a computer, sized from the little height there is */
+@media (max-height: 27rem) and (orientation: landscape) {
+  .page { padding-top: 1.25rem; padding-bottom: 1rem; }
+  .dots { display: none; }
+  .intro-grid { grid-template-columns: 1fr auto; gap: 2rem; }
+  .portrait-wrap { order: 0; }
+  .portrait { width: 50vh; width: 50svh; }
+  h1 { font-size: min(6.2vw, 3rem); margin-bottom: 0.6rem; }
+  .role { font-size: 1.05rem; }
+  .label.page-title { font-size: 2rem; margin-bottom: 0.6rem; }
+  .skills-head { flex-wrap: nowrap; margin-bottom: 0.4rem; }
+  .groups { width: auto; gap: 1.5rem; }
+  .groups button { padding: 0.8rem 0; font-size: 0.9375rem; }
+  .wall { font-size: min(4.2vw, 10vh); line-height: 1.15; text-align: justify; } /* fills four lines evenly */
+  .say { font-size: min(4.6vw, 7.4vh); line-height: 1.5; }
+  .next { margin-top: 0.5rem; }
+  footer { margin-top: 0.5rem; }
+}
+@supports (height: 1svh) {
+  @media (max-height: 27rem) and (orientation: landscape) {
+    .wall { font-size: min(4.2vw, 10svh); }
+    .say { font-size: min(4.6vw, 7.4svh); }
+  }
 }
 
 /* Glide-in order of each block (classes instead of inline styles, which the security policy blocks) */
