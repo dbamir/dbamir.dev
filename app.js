@@ -56,23 +56,19 @@
   setInterval(tick, 5000);
 })();
 
-// Skills drawing: pointing at a line or a skill (or tapping it) darkens its line and quiets the rest.
+// Skills graph: pointing at a skill (or tapping it) keeps its branch and fades the others.
 (() => {
-  const map = document.querySelector('.map');
-  const parts = [...map.querySelectorAll('.ln, .st')];
+  const graph = document.querySelector('.graph');
+  const parts = [...graph.querySelectorAll('li, path, circle')];
   const names = ['backend', 'database', 'testing', 'tools'];
   function light(target) {
-    const part = target && target.closest('.ln, .st');
-    const lines = part ? names.filter((name) => part.classList.contains(name)) : [];
-    for (const other of parts) {
-      const on = lines.some((name) => other.classList.contains(name));
-      other.classList.toggle('on', on);
-      other.classList.toggle('off', lines.length > 0 && !on);
-    }
+    const part = target && target.closest('.graph li, .graph path, .graph circle');
+    const branch = part && names.find((name) => part.classList.contains(name));
+    for (const other of parts) other.classList.toggle('off', Boolean(branch) && !other.classList.contains(branch));
   }
-  map.addEventListener('pointerover', (event) => { if (event.pointerType === 'mouse') light(event.target); });
-  map.addEventListener('pointerleave', (event) => { if (event.pointerType === 'mouse') light(null); });
-  map.closest('.page').addEventListener('click', (event) => light(event.target)); // tapping anywhere else resets
+  graph.addEventListener('pointerover', (event) => { if (event.pointerType === 'mouse') light(event.target); });
+  graph.addEventListener('pointerleave', (event) => { if (event.pointerType === 'mouse') light(null); });
+  graph.closest('.page').addEventListener('click', (event) => light(event.target)); // tapping anywhere else resets
 })();
 
 // Page transitions: every move between pages plays the same smooth, fully controlled
