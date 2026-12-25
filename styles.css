@@ -204,9 +204,10 @@ h1 {
 .say {
   margin: 0;
   color: var(--muted);
-  font-size: clamp(1.2rem, 6.6vw, 2.375rem);
+  font-size: clamp(1.2rem, 6.4vw, 2.375rem);
   line-height: 1.5;
   letter-spacing: -0.02em;
+  word-spacing: 0.13em; /* room for a link's color box between two words */
   text-wrap: pretty;
 }
 .say + .say { margin-top: 0.6em; }
@@ -214,34 +215,48 @@ h1 {
 .mail { white-space: nowrap; }
 
 /* Links are plain with an underline at rest. On hover, and while pressed on phones, the app's
-   color rises from the underline and fills the word. --fill is the app color, --on-fill the text on it. */
+   color rises from the underline into a box around the word. --fill is the app color, --on-fill the text on it. */
 .say a {
   --fill: var(--fg);
   --on-fill: var(--bg);
   --paint: linear-gradient(var(--fill), var(--fill));
-  /* The box and the line under the word have exactly the same edges, and the word sits in the
-     middle: 0.1em from its first and last letter to the sides (--l and --r take off the empty
-     space those letters carry themselves), and as much above the letters as below them. */
+  /* The word sits in the middle of its line: 0.1em from its first and last letter to the ends
+     (--l and --r take off the empty space those letters carry themselves), and as much room
+     above the letters as below them. The box grows out from there by the same amount per side. */
+  position: relative;
+  z-index: 0;
   display: inline-block;
   padding: 0 calc(0.1em - var(--r, 0.03em)) 0.037em calc(0.1em - var(--l, 0.04em));
   line-height: 1.129;
-  /* Two layers: the app's color on top (no height until hovered), the line below it */
-  background-image: var(--paint), linear-gradient(var(--muted), var(--muted));
-  background-position: 0 100%;
-  background-repeat: no-repeat;
-  background-size: 100% 0, 100% 2px;
   color: var(--fg);
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
   -webkit-tap-highlight-color: transparent;
-  transition: background-size 0.25s var(--ease-out), border-radius 0.25s var(--ease-out), color 0.15s ease;
+  transition: color 0.15s ease, z-index 0s 0.25s; /* stays above the comma next to it until the box is gone */
+}
+/* The line and the box are one piece, so their edges always match. It lies over the sentence without
+   pushing it apart: the words stay where they are, and the comma after a name is covered cleanly. */
+.say a::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  /* Two layers: the app's color on top (no height until hovered), the line below it */
+  background-image: var(--paint), linear-gradient(var(--muted), var(--muted));
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  background-size: 100% 0, 100% 2px;
+  transition: inset 0.25s var(--ease-out), background-size 0.25s var(--ease-out), border-radius 0.25s var(--ease-out);
 }
 @media (hover: hover) {
-  .say a:hover { background-size: 100% 100%, 100% 2px; border-radius: 0.1em; color: var(--on-fill); }
+  .say a:hover { z-index: 1; color: var(--on-fill); transition-delay: 0s; }
+  .say a:hover::before { inset: -0.1em -0.2em; background-size: 100% 100%, 100% 0; border-radius: 0.16em; }
 }
-.say a:active { background-size: 100% 100%, 100% 2px; border-radius: 0.1em; color: var(--on-fill); }
-.say a:focus-visible, .copy:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+.say a:active { z-index: 1; color: var(--on-fill); transition-delay: 0s; }
+.say a:active::before { inset: -0.1em -0.2em; background-size: 100% 100%, 100% 0; border-radius: 0.16em; }
+.say a:focus-visible { outline: none; }
+.say a:focus-visible::before, .copy:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
 
 .say .email     { --l: 0.028em; --r: 0.037em; --fill: #0078d4; --on-fill: #fff; } /* Outlook */
 .say .whatsapp  { --l: 0.021em; --r: 0.018em; --fill: #25d366; --on-fill: #000; }
@@ -258,7 +273,7 @@ h1 {
   display: inline-grid;
   width: 0.7em;
   height: 0.7em;
-  margin: 0 0 0 0.25em;
+  margin: 0 0 0 0.32em;
   padding: 0;
   border: 0;
   border-radius: 0.1em;
@@ -270,7 +285,7 @@ h1 {
   -webkit-tap-highlight-color: transparent;
   transition: color 0.18s ease;
 }
-.copy::before { content: ""; position: absolute; inset: -0.55em -0.6em -0.55em -0.24em; } /* bigger tap area */
+.copy::before { content: ""; position: absolute; inset: -0.55em -0.6em -0.55em -0.16em; } /* bigger tap area */
 .copy svg {
   grid-area: 1 / 1;
   width: 0.7em;
