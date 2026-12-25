@@ -45,27 +45,30 @@
 })();
 
 // First page: the description types itself out as fast as I really type, once per visit.
-// The speed is my best 60-second test on Monkeytype, so it updates by itself after a new record.
-// If Monkeytype can't be reached, the number in the HTML is used. With Reduce Motion, the
-// description is simply there.
+// The speed, accuracy and time are from my fastest test on Monkeytype, so they update by themselves
+// after a new record. If Monkeytype can't be reached, the numbers in the HTML are used. With Reduce
+// Motion, the description is simply there.
 (() => {
   const PROFILE = 'https://api.monkeytype.com/users/amirpzq/profile';
-  const TEST = '60'; // seconds: 15, 30, 60 or 120. The HTML says which one it is, too.
   const START = 700; // ms before the first letter, while the page is still gliding in
   const page = document.getElementById('about');
   const role = page.querySelector('.role');
-  const number = page.querySelector('.wpm');
-  let speed = Number(number.textContent); // words per minute
+  const write = (id, value) => { document.getElementById(id).textContent = Math.round(value); };
+  let speed = Number(document.getElementById('wpm').textContent); // words per minute
 
   fetch(PROFILE, { credentials: 'omit', referrerPolicy: 'no-referrer' })
     .then((answer) => answer.json())
     .then(({ data }) => {
-      const best = Math.max(...data.personalBests.time[TEST].map((test) => test.wpm));
-      if (!(best >= 20 && best <= 300)) return;
-      speed = best;
-      number.textContent = Math.round(best);
+      const tests = Object.entries(data.personalBests.time) // one list of records per test length
+        .flatMap(([seconds, records]) => records.map(({ wpm, acc }) => ({ seconds, wpm, acc })));
+      const best = tests.reduce((a, b) => (b.wpm > a.wpm ? b : a));
+      if (!(best.wpm >= 20 && best.wpm <= 300 && best.acc > 0 && best.acc <= 100 && best.seconds > 0)) return;
+      speed = best.wpm;
+      write('wpm', best.wpm);
+      write('accuracy', best.acc);
+      write('seconds', best.seconds);
     })
-    .catch(() => {}); // keep the number we have
+    .catch(() => {}); // keep the numbers we have
 
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 

@@ -112,10 +112,14 @@ h1 {
 .role .typed { margin-right: -2px; border-right: 2px solid var(--fg); }
 .role .typed.is-idle { animation: cursor 1s steps(1) infinite; }
 @keyframes cursor { 50% { border-color: transparent; } }
-/* How fast that was. One line, or two where there's no room: it only breaks after "type:". */
-.speed { margin: 1.5rem 0 0; color: var(--muted); font: 1rem/1.5 var(--mono); }
-.speed > span { display: inline-block; }
+/* How fast that was. Always one line: where there's less room, the wording is shorter. */
+.speed { margin-top: 0.25rem; }
 .speed b { color: var(--fg); font-weight: inherit; }
+.narrow { display: none; }
+@media (max-width: 60rem) {
+  .wide { display: none; }
+  .narrow { display: inline; }
+}
 
 /* Page 2: every skill in one wall of big type */
 .skills-inner { width: 100%; max-width: 80rem; margin: auto; }
@@ -598,7 +602,7 @@ footer {
   .portrait { width: min(11rem, 24svh); }
   h1 { font-size: clamp(2.25rem, 10vw, 3rem); margin-bottom: 0.75rem; }
   .role { text-wrap: balance; } /* no single word left on the second line */
-  .speed { margin-top: 1rem; font-size: min(0.875rem, 3.8vw); }
+  .meta { font-size: min(0.9375rem, 3.9vw); }
   .skills-head { margin-bottom: 0.9rem; }
   .skills-head .label.page-title, .now { font-size: min(2rem, 8.4vw); }
   .groups { gap: 0.8rem; }
@@ -636,7 +640,7 @@ footer {
   .portrait { width: 50vh; width: 50svh; }
   h1 { font-size: min(6.2vw, 3rem); margin-bottom: 0.6rem; }
   .role { font-size: 1.05rem; }
-  .speed { margin-top: 0.75rem; font-size: 0.875rem; }
+  .meta { font-size: 0.9375rem; }
   .label.page-title, .skills-head .label.page-title, .now { font-size: 2rem; }
   .label.page-title { margin-bottom: 0.6rem; }
   .skills-head { margin-bottom: 0.7rem; }
