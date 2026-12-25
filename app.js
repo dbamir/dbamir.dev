@@ -30,24 +30,13 @@
     pages.forEach((page) => { page.style.transition = value; });
   }
 
-  // On a computer, arriving on the contact page puts the cursor straight into the terminal,
-  // once the page has finished gliding in. Not on phones: it would pop the keyboard up over the page.
-  const terminalInput = document.getElementById('term-input');
-  const terminalPage = terminalInput && terminalInput.closest('.page');
-  function focusTerminalSoon(delay) {
-    if (!terminalInput || !matchMedia('(pointer: fine)').matches) return;
-    setTimeout(() => {
-      if (pages[index] === terminalPage && !window.crashed) terminalInput.focus({ preventScroll: true });
-    }, delay);
-  }
-
   function markActive() {
     pages.forEach((page, i) => page.classList.toggle('is-active', i === index));
     dotButtons.forEach((dot, i) => dot.setAttribute('aria-current', i === index ? 'true' : 'false'));
   }
 
   function go(next) {
-    if (window.crashed) return; // after the `crash` command, nothing moves until a refresh
+    if (window.crashed) return; // after a crash, nothing moves until a refresh
     next = clamp(next);
     if (next === index) return;
     // Going down, the old page's content drifts up as it fades; going up, it drifts down.
@@ -65,9 +54,6 @@
     markActive();
     const url = index === 0 ? location.pathname + location.search : '#' + pages[index].id;
     history.replaceState(null, '', url);
-    // Leaving the contact page takes the cursor out of the terminal; arriving puts it in.
-    if (document.activeElement === terminalInput && pages[index] !== terminalPage) terminalInput.blur();
-    focusTerminalSoon(duration);
   }
 
   // Pages never scroll. If a page's content is taller than the screen (small phones,
@@ -171,18 +157,10 @@
   });
   deck.addEventListener('touchcancel', () => { touch = null; });
 
-  // Keyboard, except while typing in the terminal
+  // Keyboard
   addEventListener('keydown', (event) => {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     const target = event.target;
-    const inField = target instanceof HTMLElement &&
-      (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
-    if (inField && event.key === 'Escape') { // Esc leaves the terminal, so arrow keys turn pages again
-      target.blur();
-      return;
-    }
-    // While typing, arrow keys are the terminal's command history; Page Up/Down still turn pages.
-    if (inField && event.key !== 'PageUp' && event.key !== 'PageDown') return;
     let next;
     switch (event.key) {
       case 'ArrowDown': case 'PageDown': next = index + 1; break;
@@ -224,14 +202,10 @@
   addEventListener('resize', fit);
   window.visualViewport?.addEventListener('resize', fit);
 
-  // Phones sometimes nudge the whole page, for example to make room for the keyboard.
-  // Once nothing is being typed, put it back exactly where it belongs.
-  const typing = () => document.activeElement instanceof HTMLInputElement;
-  const resetWindow = () => {
-    if (!typing() && (scrollX || scrollY)) scrollTo(0, 0);
-  };
-  addEventListener('scroll', resetWindow, { passive: true });
-  addEventListener('focusout', () => setTimeout(resetWindow, 60));
+  // Phones sometimes nudge the whole page. Put it back exactly where it belongs.
+  addEventListener('scroll', () => {
+    if (scrollX || scrollY) scrollTo(0, 0);
+  }, { passive: true });
 
   // The photo is only shown once it's downloaded and decoded, then it glides in.
   const photoBox = document.querySelector('.portrait-wrap');
@@ -279,11 +253,10 @@
   place();
   dots.hidden = false;
   requestAnimationFrame(() => requestAnimationFrame(markActive));
-  focusTerminalSoon(600); // in case the site was opened straight on the contact page
   window.pagesReady = true;
 })();
 
-// The terminal's `crash` command: the page glitches in bursts that keep getting stronger,
+// Easter egg, typing "crash" on any page: the page glitches in bursts that keep getting stronger,
 // switches off like an old TV, then "dies" into a fake 404 until it's refreshed. Purely for fun.
 (() => {
   const root = document.documentElement;
@@ -441,240 +414,55 @@
       };
     }, GLITCH_MS);
   };
+
+  let typed = '';
+  addEventListener('keydown', (event) => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.key.length !== 1) return;
+    typed = (typed + event.key.toLowerCase()).slice(-5);
+    if (typed === 'crash') window.crashSite();
+  });
 })();
 
+// Contact page: the email address becomes a link with a copy button next to it.
 (() => {
-  const cli = document.getElementById('cli');
-  const out = document.getElementById('term-out');
-  const form = document.getElementById('term-form');
-  const input = document.getElementById('term-input');
-
   // The email is put together here instead of being written in the HTML,
   // so simple spam bots that only read the page source don't find it.
   const email = ['dbamir', 'outlook.com'].join('@');
-  const github = 'https://github.com/dbamir';
-  const linkedin = 'https://www.linkedin.com/in/amir-arsalan-pazhouhi-5b028b264';
-  const instagram = 'https://www.instagram.com/amirpzq/';
-  // A WhatsApp username link opens a chat without showing a phone number.
-  const whatsapp = 'https://wa.me/amirpzq';
 
-  // Like a real terminal window: once it's full, the oldest lines leave at the top.
-  function trim() {
-    while (out.scrollHeight > out.clientHeight + 1 && out.childElementCount > 1) out.firstElementChild.remove();
-  }
+  const link = document.createElement('a');
+  link.className = 'email';
+  link.href = 'mailto:' + email;
+  link.textContent = email;
 
-  function print(...parts) {
-    const line = document.createElement('p');
-    line.append(...parts);
-    out.append(line);
-    trim();
-    return line;
-  }
+  const copy = document.createElement('button');
+  copy.type = 'button';
+  copy.className = 'copy';
+  copy.textContent = 'copy';
+  copy.setAttribute('aria-label', 'Copy email address');
 
-  function link(text, href, newTab = false) {
-    const a = document.createElement('a');
-    a.href = href;
-    a.textContent = text;
-    if (newTab) {
-      a.target = '_blank';
-      a.rel = 'noopener noreferrer';
+  // Screen readers hear this; everyone else sees the button change.
+  const status = document.createElement('span');
+  status.className = 'sr-only';
+  status.setAttribute('role', 'status');
+
+  let timer = 0;
+  copy.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(email);
+    } catch { // copying isn't allowed here: select the address, ready to copy by hand
+      getSelection().selectAllChildren(link);
+      return;
     }
-    return a;
-  }
-
-  function span(className, text) {
-    const s = document.createElement('span');
-    s.className = className;
-    s.textContent = text;
-    return s;
-  }
-
-  const arrow = () => span('t-arrow', '→ ');
-
-  // Profile commands show one line with a spinner and a thin progress bar, then open the
-  // profile in a new tab. The bar stutters forward in uneven jumps with pauses, different
-  // every time, like a real download. A new command cancels one that's still loading,
-  // shown as ^C, so quick taps never open several tabs.
-  // How long it can take depends on the browser: a new tab is only allowed shortly after
-  // the tap. Safari (every iPhone browser, and Safari on Mac, which has GestureEvent) blocks
-  // it at 1 second; Chrome, Firefox and Edge allow a few seconds.
-  const OPEN_DELAY = 'GestureEvent' in window ? 850 : 2000; // ms
-  const BAR = 8; // progress bar width, in characters (keeps the line on one row on a phone)
-  const SPINNER = '⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏';
-  let pending = null;
-
-  // A few uneven jumps with pauses between them (one of them long), ending at 100%
-  // just before the tab opens. Returns [time in ms, percent] pairs.
-  function stutter() {
-    const steps = [];
-    let at = 0;
-    let percent = 0;
-    const longPause = Math.floor(Math.random() * 3) + 1;
-    while (percent < 100) {
-      at += (40 + Math.random() * 120) * (steps.length === longPause ? 3 : 1);
-      percent = Math.min(100, percent + 6 + Math.random() * 24);
-      steps.push([at, Math.round(percent)]);
-    }
-    const fit = (OPEN_DELAY - 100) / at;
-    return steps.map(([time, value]) => [time * fit, value]);
-  }
-
-  function cancelPending() {
-    if (!pending) return;
-    cancelAnimationFrame(pending.frame);
-    clearTimeout(pending.open);
-    pending.line.replaceChildren(span('t-error', '✗'), ' opening ', pending.name, span('t-error', ' ^C'));
-    pending = null;
-  }
-
-  function openProfile(name, href) {
-    const spin = span('t-arrow', SPINNER[0]);
-    const filled = span('t-user', '');
-    const empty = span('t-dim', '━'.repeat(BAR));
-    const percent = span('t-dim', '0%');
-    // Screen readers hear "opening github" once, not every frame of the animation.
-    for (const part of [spin, filled, empty, percent]) part.setAttribute('aria-hidden', 'true');
-    const nameLink = link(name, href, true); // stays clickable, just in case
-    const line = print(spin, ' opening ', nameLink, ' ', filled, empty, ' ', percent);
-    line.className = 't-loader';
-
-    const steps = stutter();
-    const state = { line, name: nameLink, frame: 0, open: 0 };
-    const start = performance.now();
-    const draw = (now) => {
-      const elapsed = now - start;
-      let done = 0;
-      for (const [time, value] of steps) if (time <= elapsed) done = value;
-      const cells = Math.round((done / 100) * BAR);
-      filled.textContent = '━'.repeat(cells);
-      empty.textContent = '━'.repeat(BAR - cells);
-      percent.textContent = `${done}%`;
-      spin.textContent = SPINNER[Math.floor(elapsed / 70) % SPINNER.length];
-      state.frame = requestAnimationFrame(draw);
-    };
-    state.frame = requestAnimationFrame(draw);
-
-    // Scheduled right away (not from the animation), so the browser still counts it as part of the tap.
-    state.open = setTimeout(() => {
-      cancelAnimationFrame(state.frame);
-      pending = null;
-      let tab = null;
-      try {
-        tab = window.open(href, '_blank');
-        if (tab) tab.opener = null;
-      } catch {}
-      if (tab) line.replaceChildren(span('t-user', '✓'), ' opened ', nameLink, span('t-dim', ' in a new tab'));
-      else line.replaceChildren(span('t-error', '✗'), ' new tab blocked. tap ', nameLink);
-    }, OPEN_DELAY);
-    pending = state;
-  }
-
-  function echo(cmd) {
-    print(span('t-user', 'amir@dbamir'), ' ', span('t-path', '~'), ' % ', span('t-cmd', cmd));
-  }
-
-  const commands = {
-    hello() {
-      print('hi! type a command, or tap one below.');
-    },
-    help() {
-      print(span('t-key', 'contact:'), '  ', span('t-cmd', 'email  github  linkedin  instagram  whatsapp'));
-      print(span('t-key', 'other:'), '    ', span('t-cmd', 'whoami  ls  clear  crash'));
-    },
-    email() {
-      const line = print(arrow(), link(email, 'mailto:' + email));
-      navigator.clipboard?.writeText(email).then(() => {
-        line.append(span('t-comment', '  // copied'));
-        trim();
-      }, () => {});
-    },
-    github() {
-      openProfile('github', github);
-    },
-    linkedin() {
-      openProfile('linkedin', linkedin);
-    },
-    instagram() {
-      openProfile('instagram', instagram);
-    },
-    whatsapp() {
-      openProfile('whatsapp', whatsapp);
-    },
-    whoami() {
-      print(span('t-type', 'Amir Arsalan Pajouhi'));
-      print('Computer Engineering student · Istanbul, Turkey');
-    },
-    ls() {
-      print(span('t-path', 'email  github  linkedin  instagram  whatsapp'));
-    },
-    clear() {
-      out.replaceChildren();
-    },
-    exit() {
-      print("you can't leave yet. try: ", span('t-cmd', 'email'));
-    },
-    crash() {
-      print(span('t-error', 'zsh: segmentation fault (core dumped)'));
-      // Spaced out so visitors can read each line before the page starts glitching
-      setTimeout(() => print(span('t-error', 'kernel panic - not syncing: fatal exception')), 600);
-      setTimeout(() => print(span('t-comment', '// rebooting reality...')), 1200);
-      setTimeout(() => window.crashSite?.(), 2300);
-    },
-  };
-  commands.mail = commands.email;
-  commands.ig = commands.instagram;
-  commands.wa = commands.whatsapp;
-  commands.gh = commands.github;
-  commands.git = commands.github;
-
-  const history = [];
-  let historyIndex = 0;
-
-  function run(raw) {
-    cancelPending();
-    const cmd = raw.trim();
-    echo(cmd);
-    if (!cmd) return;
-    history.push(cmd);
-    historyIndex = history.length;
-    const name = cmd.split(/\s+/)[0].toLowerCase();
-    if (name === 'sudo') {
-      print(span('t-error', 'nice try.'));
-    } else if (Object.hasOwn(commands, name)) {
-      commands[name]();
-    } else {
-      print(span('t-error', `zsh: command not found: ${name}`));
-      print(span('t-comment', "// type 'help' to see what works"));
-    }
-  }
-
-  form.addEventListener('submit', (event) => {
-    event.preventDefault();
-    run(input.value);
-    input.value = '';
+    copy.textContent = 'copied';
+    copy.classList.add('is-copied');
+    status.textContent = 'Email address copied';
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      copy.textContent = 'copy';
+      copy.classList.remove('is-copied');
+      status.textContent = '';
+    }, 2000);
   });
 
-  // Up and down arrows scroll through earlier commands, like a real shell.
-  input.addEventListener('keydown', (event) => {
-    if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
-    if (!history.length) return;
-    event.preventDefault();
-    historyIndex += event.key === 'ArrowUp' ? -1 : 1;
-    historyIndex = Math.max(0, Math.min(history.length, historyIndex));
-    input.value = history[historyIndex] ?? '';
-  });
-
-  for (const button of document.querySelectorAll('[data-cmd]')) {
-    button.addEventListener('click', () => run(button.dataset.cmd));
-  }
-
-  // On a computer, clicking the terminal puts the cursor in it. Skipped on phones so the keyboard doesn't pop up.
-  out.addEventListener('click', (event) => {
-    if (event.target.closest('a') || getSelection().toString()) return;
-    if (matchMedia('(pointer: fine)').matches) input.focus();
-  });
-
-  cli.hidden = false;
-  echo('hello');
-  commands.hello();
+  document.querySelector('.mail').replaceChildren(link, copy, status);
 })();

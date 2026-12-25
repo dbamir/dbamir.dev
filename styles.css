@@ -6,19 +6,6 @@
   --line: #e6e6e6;
   --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-
-  /* Terminal */
-  --t-bg: #f6f6f6;
-  --t-user: #007f39;
-  --t-path: #0062ff;
-  --t-cmd: #a15c00;
-  --t-key: #7c3aed;
-  --t-arrow: #c2189b;
-  --t-link: #c2410c;
-  --t-type: #0e7490;
-  --t-comment: #4d7c0f;
-  --t-error: #d1001f;
-  --t-caret: #0a0a0a;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -26,19 +13,6 @@
     --fg: #f2f2f2;
     --muted: #8c8c8c;
     --line: #222222;
-
-    /* Terminal: bright neon colors on near-black */
-    --t-bg: #0c0c0c;
-    --t-user: #00e676;
-    --t-path: #2fb8ff;
-    --t-cmd: #ffd60a;
-    --t-key: #b388ff;
-    --t-arrow: #ff4fd8;
-    --t-link: #ff9f1c;
-    --t-type: #00e5ff;
-    --t-comment: #a3e635;
-    --t-error: #ff5c5c;
-    --t-caret: #ffd60a;
   }
 }
 
@@ -53,13 +27,13 @@ body {
 a { color: var(--fg); text-underline-offset: 3px; }
 
 /* The page can't be zoomed by double-tap or pinch (app.js blocks the rest), and text
-   can't be selected or long-pressed. The terminal's input still takes typing normally. */
+   can't be selected or long-pressed. Only the email address can be selected. */
 html { touch-action: pan-x pan-y; }
 body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-input { -webkit-user-select: text; user-select: text; }
+.mail a { -webkit-user-select: text; user-select: text; }
 img { -webkit-user-drag: none; }
 
-/* Without JavaScript, the two pages simply stack and scroll normally. */
+/* Without JavaScript, the pages simply stack and scroll normally. */
 .page {
   position: relative;
   display: flex;
@@ -204,110 +178,88 @@ h1 {
   text-transform: none;
 }
 
-/* Page 3: contact terminal */
+/* Page 3: contact. One big sentence: the grey words are for reading, the dark ones are the links.
+   The size follows the screen width, so the email and its copy button always share one line. */
 .contact-inner { width: 100%; max-width: 50rem; margin: auto; }
-.term {
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--t-bg);
-  font: 1rem/1.65 var(--mono);
-  overflow: hidden;
-}
-.term-bar {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.8rem 1rem;
-  border-bottom: 1px solid var(--line);
+.say {
+  margin: 0;
   color: var(--muted);
-  font-size: 0.8125rem;
+  font-size: clamp(1.2rem, 6.2vw, 2.375rem);
+  line-height: 1.5;
+  letter-spacing: -0.02em;
+  text-wrap: pretty;
 }
-/* macOS window buttons */
-.dot { width: 0.8rem; height: 0.8rem; border-radius: 50%; }
-.dot.red { background: #ff5f57; box-shadow: inset 0 0 0 0.5px #e0443e; }
-.dot.yellow { background: #febc2e; box-shadow: inset 0 0 0 0.5px #dea123; }
-.dot.green { background: #28c840; box-shadow: inset 0 0 0 0.5px #1aab29; }
-.term-title { flex: 1; text-align: center; margin-right: 3.9rem; }
-.term-out {
-  height: min(20rem, 42svh);
-  overflow: hidden; /* like a real terminal: once full, old lines leave at the top */
-  padding: 1.1rem 1.25rem 0;
-}
-.term-out p { margin: 0 0 0.35rem; white-space: pre-wrap; overflow-wrap: anywhere; }
-.term-out a { color: var(--t-link); }
-.term-in { display: flex; align-items: baseline; gap: 0.6rem; padding: 0.2rem 1.25rem 1.25rem; }
-.term-in .prompt { flex: none; }
-.term-in input {
-  flex: 1;
-  min-width: 0;
-  padding: 0;
-  border: 0;
-  outline: none;
-  background: transparent;
-  color: var(--t-cmd);
-  caret-color: var(--t-caret);
-  font: 1rem var(--mono);
-}
-.term-in input::placeholder { color: var(--muted); opacity: 0.7; }
-.t-user { color: var(--t-user); font-weight: 600; }
-.t-path { color: var(--t-path); font-weight: 600; }
-.t-cmd { color: var(--t-cmd); }
-.t-key { color: var(--t-key); }
-.t-arrow { color: var(--t-arrow); }
-.t-type { color: var(--t-type); }
-.t-comment { color: var(--t-comment); font-style: italic; }
-.t-error { color: var(--t-error); }
-.t-dim { color: var(--muted); }
-.term-out .t-loader { white-space: pre; overflow: hidden; } /* the loader line never wraps */
+.say + .say { margin-top: 0.6em; }
+.say .line { display: block; } /* each half of a sentence starts on its own line */
+.mail { white-space: nowrap; }
 
-/* Quick-command buttons: plain white (black in light mode) at rest. On hover, and while
-   pressed on phones, each fills with its app's color and presses in slightly.
-   --fill is the app color, --on-fill the text on it. */
-.chips { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.1rem; }
-.chips button {
+/* Links are plain with an underline at rest. On hover, and while pressed on phones, the app's
+   color rises from the underline and fills the word. --fill is the app color, --on-fill the text on it. */
+.say a {
   --fill: var(--fg);
   --on-fill: var(--bg);
-  padding: 0.45rem 1.05rem;
-  border: 1.5px solid var(--muted);
+  --paint: linear-gradient(var(--fill), var(--fill));
+  padding: 0 0.1em 0.03em;
+  margin: 0 -0.1em;
+  border-radius: 0.12em;
+  /* Two layers: the app's color on top (no height until hovered), the underline below it */
+  background-image: var(--paint), linear-gradient(var(--muted), var(--muted));
+  background-origin: padding-box, content-box;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  background-size: 100% 0, 100% 2px;
+  color: var(--fg);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-size 0.25s var(--ease-out), color 0.15s ease;
+}
+@media (hover: hover) {
+  .say a:hover { background-size: 100% 100%, 100% 2px; color: var(--on-fill); }
+}
+.say a:active { background-size: 100% 100%, 100% 2px; color: var(--on-fill); }
+.say a:focus-visible, .copy:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+
+.say .email     { --fill: #0078d4; --on-fill: #fff; } /* Outlook */
+.say .whatsapp  { --fill: #25d366; --on-fill: #000; }
+.say .github    { --fill: #24292f; --on-fill: #fff; }
+.say .linkedin  { --fill: #0a66c2; --on-fill: #fff; }
+.say .instagram { --on-fill: #fff; --paint: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888); }
+@media (prefers-color-scheme: dark) {
+  .say .github { --fill: #f0f6fc; --on-fill: #0d1117; } /* GitHub's dark-on-light */
+}
+
+/* Sized for its longer word ("copied"), so the sentence never shifts when it changes */
+.copy {
+  box-sizing: content-box;
+  width: 6ch;
+  margin-left: 0.5rem;
+  padding: 0.3rem 0.6rem;
+  border: 1px solid var(--muted);
   border-radius: 999px;
   background: transparent;
-  color: var(--fg);
-  font: 500 0.875rem var(--mono);
+  color: var(--muted);
+  font: 0.8125rem/1.2 var(--mono);
+  text-align: center;
+  vertical-align: middle;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.12s ease;
+  transition: border-color 0.18s ease, color 0.18s ease;
 }
 @media (hover: hover) {
-  .chips button:hover { border-color: var(--fill); background-color: var(--fill); color: var(--on-fill); }
+  .copy:hover { border-color: var(--fg); color: var(--fg); }
 }
-.chips button:active {
-  border-color: var(--fill);
-  background-color: var(--fill);
-  color: var(--on-fill);
-  transform: scale(0.95);
-}
-.chips button:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+.copy:active, .copy.is-copied { border-color: var(--fg); color: var(--fg); }
 
-.chips [data-cmd="email"]    { --fill: #0078d4; --on-fill: #fff; } /* Outlook */
-.chips [data-cmd="github"]   { --fill: #24292f; --on-fill: #fff; }
-.chips [data-cmd="linkedin"] { --fill: #0a66c2; --on-fill: #fff; }
-.chips [data-cmd="whatsapp"] { --fill: #25d366; --on-fill: #000; }
-.chips [data-cmd="help"]     { --fill: var(--t-cmd); --on-fill: #fff; } /* the terminal's command color */
-@media (prefers-color-scheme: dark) {
-  .chips [data-cmd="github"] { --fill: #f0f6fc; --on-fill: #0d1117; } /* GitHub's dark-on-light */
-  .chips [data-cmd="help"]   { --on-fill: #000; }
-}
-/* Instagram fills with its gradient, drawn under the border too so no edge shows */
-.chips [data-cmd="instagram"] { --fill: #d62976; --on-fill: #fff; background-origin: border-box; }
-@media (hover: hover) {
-  .chips [data-cmd="instagram"]:hover {
-    border-color: transparent;
-    background-image: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
-  }
-}
-.chips [data-cmd="instagram"]:active {
-  border-color: transparent;
-  background-image: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
+/* Read by screen readers, never shown */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 footer {
@@ -354,7 +306,7 @@ footer {
      slides off its page before the page itself starts moving. */
   transition: opacity 0.6s cubic-bezier(0.65, 0, 0.35, 1), transform 0.8s cubic-bezier(0.65, 0, 0.35, 1);
   /* Each block is drawn once and moved as one solid piece, so text inside it
-     (like the terminal's) never shifts against its box or snaps when it lands. */
+     never shifts against its box or snaps when it lands. */
   will-change: transform, opacity;
   backface-visibility: hidden;
 }
@@ -533,13 +485,6 @@ footer {
   h1 { font-size: clamp(2.25rem, 10vw, 3rem); margin-bottom: 0.75rem; }
   .skills div { font-size: 0.875rem; grid-template-columns: 4.75rem 1fr; gap: 0.75rem; padding: 0.3rem 0; }
   .skills dt { font-size: 0.8125rem; line-height: 1.95; }
-  .term { font-size: 0.875rem; }
-  .term-in input { font-size: 16px; }
-  .term-out { height: clamp(7rem, 30svh, 16rem); padding: 0.9rem 1rem 0; }
-  .term-in { padding: 0.2rem 1rem 1rem; }
-  .term-bar { padding: 0.65rem 0.9rem; }
-  .chips { gap: 0.5rem; margin-top: 0.9rem; }
-  .chips button { padding: 0.4rem 0.85rem; font-size: 0.8125rem; }
   footer { margin-top: 1rem; }
 }
 /* Small phones */
@@ -548,7 +493,6 @@ footer {
   h1 { font-size: 2.1rem; }
   .role { font-size: 1rem; }
   .label { margin-bottom: 0.6rem; }
-  .term-out { height: clamp(6.5rem, 26svh, 12rem); }
 }
 
 /* Glide-in order of each block (classes instead of inline styles, which the security policy blocks) */
