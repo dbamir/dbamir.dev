@@ -11,8 +11,6 @@
   --tools: #8f3fb0;
   --quiet: #b9b9b9;
 
-  --yellow: #e2b714; /* Monkeytype */
-
   --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -114,53 +112,36 @@ h1 {
 .role .typed { margin-right: -2px; border-right: 2px solid var(--fg); }
 .role .typed.is-idle { animation: cursor 1s steps(1) infinite; }
 @keyframes cursor { 50% { border-color: transparent; } }
-/* How fast that was, right under it. Always one line: where there's less room, the wording is shorter.
-   The whole line leads to my Monkeytype profile. The speed is underlined in Monkeytype's yellow; when
-   pointed at or tapped, the line spreads from there to both ends. */
-.speed { margin-top: 0.75rem; }
+/* How fast that was, right under it. It leads to my Monkeytype profile: pointed at or tapped, it
+   lights up and a line runs along under it. */
+.speed { margin-top: 0.5rem; }
 .speed a {
   position: relative;
   display: inline-block;
   color: inherit;
   text-decoration: none;
   white-space: nowrap;
+  background: linear-gradient(var(--fg), var(--fg)) 0 100% / 0 2px no-repeat;
   -webkit-tap-highlight-color: transparent;
-  transition: color 0.18s ease;
+  transition: color 0.18s ease, background-size 0.4s var(--ease-out);
 }
-.speed b { color: var(--fg); font-weight: inherit; }
-.speed .before, .speed b, .speed .after {
-  padding-bottom: 0.3em;
-  background: linear-gradient(var(--yellow), var(--yellow)) 0 100% / 100% 2px no-repeat;
-}
-.speed .before, .speed .after { background-size: 0 2px; transition: background-size 0.4s var(--ease-out); }
-.speed .before { background-position: 100% 100%; } /* grows to the left */
 .speed svg {
   width: 0.6em;
   height: 0.6em;
-  margin-left: 0.55em;
+  margin-left: 0.5em;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.4;
-  transition: transform 0.4s var(--ease-out);
 }
 @media (hover: hover) {
-  .speed a:hover { color: var(--fg); }
-  .speed a:hover span { background-size: 100% 2px; }
-  .speed a:hover svg { transform: translate(0.12em, -0.12em); }
+  .speed a:hover { color: var(--fg); background-size: 100% 2px; }
 }
-.speed a.is-pressed { color: var(--fg); }
-.speed a.is-pressed span { background-size: 100% 2px; }
-.speed a.is-pressed svg { transform: translate(0.12em, -0.12em); }
+.speed a.is-pressed { color: var(--fg); background-size: 100% 2px; }
 .speed a:focus-visible { outline: 2px solid var(--fg); outline-offset: 6px; }
 @media (hover: none) {
-  .speed a::after { content: ""; position: absolute; inset: -0.75rem -0.5rem; } /* bigger tap area */
+  .speed a::after { content: ""; position: absolute; inset: -0.75rem -1rem; } /* bigger tap area */
 }
-/* Where I am, on its own */
-.place { margin-top: 2rem; }
-.place span { margin-left: 1ch; }
-@media (max-width: 60rem) {
-  .wide { display: none; }
-}
+.place { margin-top: 1.25rem; } /* on its own, not part of the line above */
 
 /* Page 2: every skill in one wall of big type */
 .skills-inner { width: 100%; max-width: 80rem; margin: auto; }
@@ -643,9 +624,7 @@ footer {
   .portrait { width: min(11rem, 24svh); }
   h1 { font-size: clamp(2.25rem, 10vw, 3rem); margin-bottom: 0.75rem; }
   .role { text-wrap: balance; } /* no single word left on the second line */
-  .meta { font-size: min(0.9375rem, 3.75vw); }
-  .speed { margin-top: 0.6rem; }
-  .place { margin-top: 1.5rem; }
+  .place { margin-top: 1rem; }
   .skills-head { margin-bottom: 0.9rem; }
   .skills-head .label.page-title, .now { font-size: min(2rem, 8.4vw); }
   .groups { gap: 0.8rem; }
@@ -683,9 +662,8 @@ footer {
   .portrait { width: 50vh; width: 50svh; }
   h1 { font-size: min(6.2vw, 3rem); margin-bottom: 0.6rem; }
   .role { font-size: 1.05rem; }
-  .meta { font-size: 0.9375rem; }
-  .speed { margin-top: 0.4rem; }
-  .place { margin-top: 1.1rem; }
+  .speed { margin-top: 0.3rem; }
+  .place { margin-top: 0.75rem; }
   .label.page-title, .skills-head .label.page-title, .now { font-size: 2rem; }
   .label.page-title { margin-bottom: 0.6rem; }
   .skills-head { margin-bottom: 0.7rem; }

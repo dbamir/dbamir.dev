@@ -45,27 +45,26 @@
 })();
 
 // First page: the description types itself out as fast as I really type, once per visit.
-// The speed and accuracy are from my best 1-minute test on Monkeytype, so they update by themselves
-// after a new record. If Monkeytype can't be reached, the numbers in the HTML are used. With Reduce
-// Motion, the description is simply there.
+// The speed is from my best 1-minute test on Monkeytype, so it updates by itself after a new
+// record. If Monkeytype can't be reached, the number in the HTML is used. With Reduce Motion, the
+// description is simply there.
 (() => {
   const PROFILE = 'https://api.monkeytype.com/users/amirpzq/profile';
   const START = 700; // ms before the first letter, while the page is still gliding in
   const page = document.getElementById('about');
   const role = page.querySelector('.role');
-  const write = (id, value) => { document.getElementById(id).textContent = Math.round(value); };
-  let speed = Number(document.getElementById('wpm').textContent); // words per minute
+  const number = document.getElementById('wpm');
+  let speed = Number(number.textContent); // words per minute
 
   fetch(PROFILE, { credentials: 'omit', referrerPolicy: 'no-referrer' })
     .then((answer) => answer.json())
     .then(({ data }) => {
-      const best = data.personalBests.time['60'].reduce((a, b) => (b.wpm > a.wpm ? b : a));
-      if (!(best.wpm >= 20 && best.wpm <= 300 && best.acc > 0 && best.acc <= 100)) return;
-      speed = best.wpm;
-      write('wpm', best.wpm);
-      write('accuracy', best.acc);
+      const best = Math.max(...data.personalBests.time['60'].map((test) => test.wpm));
+      if (!(best >= 20 && best <= 300)) return;
+      speed = best;
+      number.textContent = Math.round(best);
     })
-    .catch(() => {}); // keep the numbers we have
+    .catch(() => {}); // keep the number we have
 
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
