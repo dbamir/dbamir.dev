@@ -187,9 +187,9 @@ h1 {
   margin: 0;
   padding: 0;
   list-style: none;
-  /* Letters set like the big headlines on apple.com: semibold and only slightly tightened */
+  /* Letters set like the big headlines on apple.com: only slightly tightened. But bold, like the name and the titles */
   font-size: var(--wall);
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.25;
   letter-spacing: -0.015em;
   word-spacing: 0.32em; /* clearly bigger than a space inside a name */
