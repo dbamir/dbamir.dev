@@ -147,7 +147,7 @@ h1 {
 
 /* Page 2: every skill in one wall of big type */
 .skills-inner { width: 100%; max-width: 80rem; margin: auto; }
-.skills-head { display: flex; align-items: center; margin-bottom: clamp(1.25rem, 5svh, 2.75rem); }
+.skills-head { display: flex; align-items: center; margin-bottom: clamp(1.5rem, 6svh, 3rem); }
 .skills-head .label.page-title, .now { margin: 0; }
 /* "Skills Backend": the group that's lit, as big as the title and in its color. The names lie on
    top of each other; the old one is gone before the next one appears. */
@@ -181,17 +181,17 @@ h1 {
   margin: 0;
   padding: 0;
   list-style: none;
-  /* Leaves some room at the end of each line, so a browser that draws letters a bit wider
-     still gets the same five lines */
-  font-size: min(5.45vw, 5rem);
-  font-weight: 700;
-  line-height: 1.22;
-  letter-spacing: -0.025em;
-  text-align: justify; /* both edges line up, like a poster */
-  word-spacing: 0.22em; /* names stand further apart than the words inside them */
+  /* Set like the big headlines on apple.com: semibold, letters only slightly tightened. The gap
+     between two names is always the same, and clearly bigger than a space inside a name. */
+  font-size: min(5vw, 4.5rem);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  word-spacing: 0.32em;
+  text-wrap: balance; /* lines of similar length, no short leftover at the end */
 }
 @supports (height: 1svh) {
-  .wall { font-size: min(5.45vw, 5rem, 9.6svh); }
+  .wall { font-size: min(5vw, 4.5rem, 9svh); }
 }
 .wall li {
   display: inline-block;
@@ -645,7 +645,7 @@ footer {
   .skills-head .label.page-title, .now { font-size: min(2rem, 8.4vw); }
   .groups { gap: 0.8rem; }
   .say { line-height: 1.65; }
-  .wall { font-size: min(9vw, 4.25rem); line-height: 1.14; letter-spacing: -0.045em; text-align: left; } /* too few names per line to stretch */
+  .wall { font-size: min(9vw, 4.25rem); line-height: 1.14; letter-spacing: -0.03em; word-spacing: 0.2em; text-wrap: wrap; }
   footer { margin-top: 1rem; }
 }
 @supports (height: 1svh) {
@@ -683,7 +683,7 @@ footer {
   .label.page-title, .skills-head .label.page-title, .now { font-size: 2rem; }
   .label.page-title { margin-bottom: 0.6rem; }
   .skills-head { margin-bottom: 0.7rem; }
-  .wall { font-size: min(4.2vw, 10vh); line-height: 1.15; letter-spacing: -0.045em; text-align: justify; } /* fills four lines evenly */
+  .wall { font-size: min(4.2vw, 10vh); line-height: 1.15; letter-spacing: -0.03em; word-spacing: 0.25em; }
   .say { font-size: min(4.6vw, 7.4vh); line-height: 1.5; }
   .next { margin-top: 0.5rem; }
   footer { margin-top: 0.5rem; }
