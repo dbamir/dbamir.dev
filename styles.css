@@ -13,6 +13,7 @@
 
   --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-rise: cubic-bezier(0.32, 0.72, 0, 1); /* sets off softly, lands very gently */
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -296,7 +297,7 @@ h1 {
 .mail { white-space: nowrap; }
 
 /* Links are plain with an underline at rest. On hover, and when tapped on phones, a box in the app's
-   color appears around the word. --fill is the app color, --on-fill the text on it. */
+   color slides up over the word. --fill is the app color, --on-fill the text on it. */
 .say a {
   --fill: var(--fg);
   --on-fill: var(--bg);
@@ -304,7 +305,7 @@ h1 {
   --line: linear-gradient(var(--muted), var(--muted));
   /* The word sits in the middle of its line: 0.1em from its first and last letter to the ends
      (--l and --r take off the empty space those letters carry themselves), and as much room
-     above the letters as below them. The box grows out from there by the same amount per side. */
+     above the letters as below them. The box is bigger than that by the same amount per side. */
   position: relative;
   z-index: 0;
   display: inline-block;
@@ -316,28 +317,35 @@ h1 {
   white-space: nowrap;
   background: var(--line) 0 100% / 100% 2px no-repeat;
   -webkit-tap-highlight-color: transparent;
-  transition: color 0.18s ease, z-index 0s 0.3s; /* stays above the comma next to it until the box is gone */
+  transition: z-index 0s 0.4s; /* stays above the comma next to it until the box is gone */
 }
-/* The box is always there in its full shape, just invisible. It fades in as one piece while opening
-   slightly from its middle, so no edge ever moves through the letters. It lies over the sentence
-   without pushing it apart: the words stay where they are, and the comma after a name is covered. */
-.say a::before {
-  content: "";
-  position: absolute;
-  inset: -0.1em -0.2em;
-  z-index: -1;
-  border-radius: 0.16em;
+/* The box (built in app.js) lies over the sentence without pushing it apart: the words stay where they
+   are, and the comma after a name is covered. .box is a window that never moves. In it, .rise slides up
+   while .face, the color with the word on it, moves down by exactly as much. So the word stands still
+   and each letter changes color right where the edge passes. Only transforms move, and the layers are
+   always there, so the graphics chip does all of it: no steps, and nothing snaps at the start or end. */
+.box, .box span { position: absolute; border-radius: 0.16em; }
+.box { inset: -0.1em -0.2em; overflow: hidden; }
+.box span {
+  inset: 0;
+  will-change: transform;
+  transition: transform 0.4s var(--ease-rise);
+}
+.box .rise { overflow: hidden; transform: translate3d(0, 104%, 0); }
+.box .face {
+  /* The same room around the word as in the link itself, plus what the box is bigger */
+  padding: 0.1em 0 0 calc(0.3em - var(--l, 0.04em));
   background: var(--paint);
-  opacity: 0;
-  transform: scale(0.92, 0.8);
-  transition: opacity 0.18s ease, transform 0.3s var(--ease-out);
+  color: var(--on-fill);
+  transform: translate3d(0, -104%, 0);
 }
+.box .face::before { content: attr(data-text); }
 @media (hover: hover) {
-  .say a:hover { z-index: 1; color: var(--on-fill); transition-delay: 0s; }
-  .say a:hover::before { opacity: 1; transform: none; }
+  .say a:hover { z-index: 1; transition-delay: 0s; }
+  .say a:hover .box span { transform: translate3d(0, 0, 0); transition-duration: 0.5s; }
 }
-.say a.is-pressed { z-index: 1; color: var(--on-fill); transition-delay: 0s; }
-.say a.is-pressed::before { opacity: 1; transform: none; }
+.say a.is-pressed { z-index: 1; transition-delay: 0s; }
+.say a.is-pressed .box span { transform: translate3d(0, 0, 0); transition-duration: 0.5s; }
 .say a:focus-visible, .copy:focus-visible { outline: 2px solid var(--fg); outline-offset: 4px; }
 
 .say .email     { --l: 0.028em; --r: 0.037em; --fill: #0078d4; --on-fill: #fff; } /* Outlook */
@@ -485,6 +493,13 @@ footer {
   .js .reveal, .js .is-active .reveal { transform: none; }
   .js .is-active .reveal { transition: opacity 0.4s ease; transition-delay: 0s; }
   .next span { animation: none; }
+  /* The contact boxes fade in instead of sliding */
+  .say .box { opacity: 0; transition: opacity 0.2s ease; }
+  .say .box span { transform: none; transition: none; }
+  .say a.is-pressed .box { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) and (hover: hover) {
+  .say a:hover .box { opacity: 1; }
 }
 
 /* `crash` easter egg: the page glitches, switches off like an old TV,

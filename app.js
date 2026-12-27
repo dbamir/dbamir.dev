@@ -44,6 +44,21 @@
   document.querySelector('.mail').replaceChildren(link, copy, status);
 })();
 
+// Contact page: the color box that slides up over each link (.box in the CSS). It shows the word a
+// second time, in the box's text color. That one is drawn by the CSS, so it's never selected or copied.
+for (const link of document.querySelectorAll('.say a')) {
+  const [box, rise, face] = ['box', 'rise', 'face'].map((name) => {
+    const part = document.createElement('span');
+    part.className = name;
+    return part;
+  });
+  box.setAttribute('aria-hidden', 'true');
+  face.dataset.text = link.textContent;
+  rise.append(face);
+  box.append(rise);
+  link.append(box);
+}
+
 // First page: the description types itself out as fast as I really type, once per visit.
 // The speed is from my best 1-minute test on Monkeytype, so it updates by itself after a new
 // record. If Monkeytype can't be reached, the number in the HTML is used. With Reduce Motion, the
