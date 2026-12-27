@@ -14,6 +14,7 @@
   --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-rise: cubic-bezier(0.32, 0.72, 0, 1); /* sets off softly, lands very gently */
+  --ease-fall: cubic-bezier(0.45, 0, 0.6, 1);
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -317,7 +318,7 @@ h1 {
   white-space: nowrap;
   background: var(--line) 0 100% / 100% 2px no-repeat;
   -webkit-tap-highlight-color: transparent;
-  transition: z-index 0s 0.4s; /* stays above the comma next to it until the box is gone */
+  transition: z-index 0s 0.3s; /* stays above the comma next to it until the box is gone */
 }
 /* The box (built in app.js) lies over the sentence without pushing it apart: the words stay where they
    are, and the comma after a name is covered. It holds the color with the word on it, always at full
@@ -337,15 +338,16 @@ h1 {
   --shape: inset(calc(100% - 0.1em - 2px) 0.2em 0.1em 0.2em round 0em);
   -webkit-clip-path: var(--shape);
   clip-path: var(--shape);
-  transition: -webkit-clip-path 0.4s var(--ease-rise), clip-path 0.4s var(--ease-rise), opacity 0.12s ease 0.28s;
+  /* Closing: one even move that doesn't crawl at the end, melting into the line on the way down */
+  transition: -webkit-clip-path 0.3s var(--ease-fall), clip-path 0.3s var(--ease-fall), opacity 0.16s linear 0.13s;
 }
 .box::before { content: attr(data-text); }
 @media (hover: hover) {
   .say a:hover { z-index: 1; transition-delay: 0s; }
-  .say a:hover .box { --shape: inset(0% 0em 0em 0em round 0.16em); opacity: 1; transition-duration: 0.5s, 0.5s, 0.06s; transition-delay: 0s; }
+  .say a:hover .box { --shape: inset(0% 0em 0em 0em round 0.16em); opacity: 1; transition: -webkit-clip-path 0.5s var(--ease-rise), clip-path 0.5s var(--ease-rise), opacity 0.06s linear; }
 }
 .say a.is-pressed { z-index: 1; transition-delay: 0s; }
-.say a.is-pressed .box { --shape: inset(0% 0em 0em 0em round 0.16em); opacity: 1; transition-duration: 0.5s, 0.5s, 0.06s; transition-delay: 0s; }
+.say a.is-pressed .box { --shape: inset(0% 0em 0em 0em round 0.16em); opacity: 1; transition: -webkit-clip-path 0.5s var(--ease-rise), clip-path 0.5s var(--ease-rise), opacity 0.06s linear; }
 .say a:focus-visible, .copy:focus-visible { outline: 2px solid var(--fg); outline-offset: 4px; }
 
 .say .email     { --l: 0.028em; --r: 0.037em; --fill: #0078d4; --on-fill: #fff; } /* Outlook */
