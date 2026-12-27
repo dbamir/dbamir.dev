@@ -320,32 +320,39 @@ h1 {
   transition: z-index 0s 0.4s; /* stays above the comma next to it until the box is gone */
 }
 /* The box (built in app.js) lies over the sentence without pushing it apart: the words stay where they
-   are, and the comma after a name is covered. .box is a window that never moves. In it, .rise slides up
-   while .face, the color with the word on it, moves down by exactly as much. So the word stands still
-   and each letter changes color right where the edge passes. Only transforms move, and the layers are
-   always there, so the graphics chip does all of it: no steps, and nothing snaps at the start or end. */
-.box, .box span { position: absolute; border-radius: 0.16em; }
-.box { inset: -0.1em -0.2em; overflow: hidden; }
-.box span {
-  inset: 0;
-  will-change: transform;
-  transition: transform 0.4s var(--ease-rise);
+   are, and the comma after a name is covered. It starts as the line under the word and grows out of it.
+   .box and .rise are two windows that slide apart: .box uncovers the right and the bottom, .rise the left
+   and the top. .face, the color with the word on it, moves back by exactly as much as they do. So the word
+   stands still and each letter changes color right where the edge passes. Only transforms and opacity
+   change, and the layers are always there, so the graphics chip does all of it, without steps. */
+.box, .box span { position: absolute; overflow: hidden; border-radius: 0.16em; will-change: transform; }
+.box {
+  inset: -0.1em -0.2em;
+  opacity: 0; /* at rest, only the line itself shows */
+  pointer-events: none; /* it moves, so it must not decide what the mouse is on */
+  transform: translate3d(-0.2em, -0.1em, 0);
+  transition: transform 0.4s var(--ease-rise), opacity 0.12s ease 0.28s;
 }
-.box .rise { overflow: hidden; transform: translate3d(0, 104%, 0); }
+.box span { inset: 0; transition: transform 0.4s var(--ease-rise); }
+.box .rise { transform: translate3d(0.4em, calc(100% - 2px), 0); }
 .box .face {
   /* The same room around the word as in the link itself, plus what the box is bigger */
   padding: 0.1em 0 0 calc(0.3em - var(--l, 0.04em));
   background: var(--paint);
   color: var(--on-fill);
-  transform: translate3d(0, -104%, 0);
+  transform: translate3d(-0.2em, calc(0.1em + 2px - 100%), 0);
 }
 .box .face::before { content: attr(data-text); }
 @media (hover: hover) {
   .say a:hover { z-index: 1; transition-delay: 0s; }
-  .say a:hover .box span { transform: translate3d(0, 0, 0); transition-duration: 0.5s; }
+  .say a:hover .box { opacity: 1; transition: transform 0.5s var(--ease-rise), opacity 0.06s linear; }
+  .say a:hover .box, .say a:hover .box span { transform: translate3d(0, 0, 0); }
+  .say a:hover .box span { transition-duration: 0.5s; }
 }
 .say a.is-pressed { z-index: 1; transition-delay: 0s; }
-.say a.is-pressed .box span { transform: translate3d(0, 0, 0); transition-duration: 0.5s; }
+.say a.is-pressed .box { opacity: 1; transition: transform 0.5s var(--ease-rise), opacity 0.06s linear; }
+.say a.is-pressed .box, .say a.is-pressed .box span { transform: translate3d(0, 0, 0); }
+.say a.is-pressed .box span { transition-duration: 0.5s; }
 .say a:focus-visible, .copy:focus-visible { outline: 2px solid var(--fg); outline-offset: 4px; }
 
 .say .email     { --l: 0.028em; --r: 0.037em; --fill: #0078d4; --on-fill: #fff; } /* Outlook */
@@ -494,8 +501,8 @@ footer {
   .js .is-active .reveal { transition: opacity 0.4s ease; transition-delay: 0s; }
   .next span { animation: none; }
   /* The contact boxes fade in instead of sliding */
-  .say .box { opacity: 0; transition: opacity 0.2s ease; }
-  .say .box span { transform: none; transition: none; }
+  .say a .box { transform: none; transition: opacity 0.2s ease; }
+  .say a .box span { transform: none; transition: none; }
   .say a.is-pressed .box { opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) and (hover: hover) {
