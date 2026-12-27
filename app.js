@@ -47,15 +47,10 @@
 // Contact page: the color box that slides up over each link (.box in the CSS). It shows the word a
 // second time, in the box's text color. That one is drawn by the CSS, so it's never selected or copied.
 for (const link of document.querySelectorAll('.say a')) {
-  const [box, rise, face] = ['box', 'rise', 'face'].map((name) => {
-    const part = document.createElement('span');
-    part.className = name;
-    return part;
-  });
+  const box = document.createElement('span');
+  box.className = 'box';
   box.setAttribute('aria-hidden', 'true');
-  face.dataset.text = link.textContent;
-  rise.append(face);
-  box.append(rise);
+  box.dataset.text = link.textContent;
   link.append(box);
 }
 
