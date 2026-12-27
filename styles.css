@@ -13,6 +13,7 @@
 
   --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --content: 64rem; /* the same width on all three pages, so they line up */
   --ease-rise: cubic-bezier(0.32, 0.72, 0, 1); /* sets off softly, lands very gently */
   --ease-fall: cubic-bezier(0.45, 0, 0.6, 1);
 }
@@ -96,17 +97,17 @@ img { -webkit-user-drag: none; }
   align-items: center;
   gap: clamp(2rem, 5vw, 4.5rem);
   width: 100%;
-  max-width: 70rem;
+  max-width: var(--content);
   margin: auto;
 }
 h1 {
   margin: 0 0 1.25rem;
-  font-size: clamp(2.75rem, 7.5vw, 6rem);
-  font-size: min(clamp(2.75rem, 7.5vw, 6rem), 11svh);
+  font-size: clamp(2.75rem, 6.4vw, 5rem);
+  font-size: min(clamp(2.75rem, 6.4vw, 5rem), 11svh);
   line-height: 1.02;
   letter-spacing: -0.035em;
 }
-.role { margin: 0; font-size: clamp(1.15rem, 2vw, 1.5rem); }
+.role { margin: 0; font-size: clamp(1.15rem, 2vw, 1.5rem); text-wrap: balance; } /* no single word left on the second line */
 .meta { margin: 0; color: var(--muted); font: 1rem/1.5 var(--mono); }
 /* While the description types itself out, the letters still to come already hold their place, so
    nothing moves. The cursor takes up no room either. */
@@ -146,7 +147,12 @@ h1 {
 .place { margin-top: 1.25rem; } /* on its own, not part of the line above */
 
 /* Page 2: every skill in one wall of big type */
-.skills-inner { width: 100%; max-width: 80rem; margin: auto; }
+.skills-inner {
+  --wall: min(5.6vw, 4rem); /* size of the names. The block is 16 times as wide, so its five lines always fill up the same way */
+  width: 100%;
+  max-width: calc(16 * var(--wall));
+  margin: auto;
+}
 .skills-head { display: flex; align-items: center; margin-bottom: clamp(1.5rem, 6svh, 3rem); }
 .skills-head .label.page-title, .now { margin: 0; }
 /* "Skills Backend": the group that's lit, as big as the title and in its color. The names lie on
@@ -181,17 +187,19 @@ h1 {
   margin: 0;
   padding: 0;
   list-style: none;
-  /* Set like the big headlines on apple.com: semibold, letters only slightly tightened. The gap
-     between two names is always the same, and clearly bigger than a space inside a name. */
-  font-size: min(5vw, 4.5rem);
+  /* Letters set like the big headlines on apple.com: semibold and only slightly tightened */
+  font-size: var(--wall);
   font-weight: 600;
   line-height: 1.25;
   letter-spacing: -0.015em;
-  word-spacing: 0.32em;
-  text-wrap: balance; /* lines of similar length, no short leftover at the end */
+  word-spacing: 0.32em; /* clearly bigger than a space inside a name */
+  /* One solid block: lines of similar length, each filled from edge to edge, the last one too */
+  text-wrap: balance;
+  text-align: justify;
+  text-align-last: justify;
 }
 @supports (height: 1svh) {
-  .wall { font-size: min(5vw, 4.5rem, 9svh); }
+  .skills-inner { --wall: min(5.6vw, 4rem, 8.6svh); }
 }
 .wall li {
   display: inline-block;
@@ -283,11 +291,11 @@ h1 {
 
 /* Page 3: contact. One big sentence: the grey words are for reading, the dark ones are the links.
    The size follows the screen width, so the email and its copy icon always share one line. */
-.contact-inner { width: 100%; max-width: 50rem; margin: auto; }
+.contact-inner { width: 100%; max-width: var(--content); margin: auto; }
 .say {
   margin: 0;
   color: var(--muted);
-  font-size: clamp(1.2rem, 6.4vw, 2.375rem);
+  font-size: min(4.6vw, 3.25rem);
   line-height: 1.5;
   letter-spacing: -0.02em;
   word-spacing: 0.13em; /* room for a link's color box between two words */
@@ -632,6 +640,11 @@ footer {
   .crash-404, .crash-cursor, .glitch, .glitch::before, .glitch::after { animation: none; }
 }
 
+/* Computers: the same space under both page titles */
+@media (min-width: 48.01rem) and (min-height: 27.01rem) {
+  .contact-inner .label.page-title { margin-bottom: clamp(1.5rem, 5svh, 2.5rem); }
+}
+
 /* Phones */
 @media (max-width: 48rem) {
   .dots { display: none; } /* on phones you swipe; the dots would sit on top of the text */
@@ -639,13 +652,13 @@ footer {
   .portrait-wrap { order: -1; }
   .portrait { width: min(11rem, 24svh); }
   h1 { font-size: clamp(2.25rem, 10vw, 3rem); margin-bottom: 0.75rem; }
-  .role { text-wrap: balance; } /* no single word left on the second line */
   .place { margin-top: 1rem; }
   .skills-head { margin-bottom: 0.9rem; }
   .skills-head .label.page-title, .now { font-size: min(2rem, 8.4vw); }
   .groups { gap: 0.8rem; }
-  .say { line-height: 1.65; }
-  .wall { font-size: min(9vw, 4.25rem); line-height: 1.14; letter-spacing: -0.03em; word-spacing: 0.2em; text-wrap: wrap; }
+  .skills-inner { max-width: none; }
+  .say { font-size: clamp(1.2rem, 6.4vw, 2.375rem); line-height: 1.65; }
+  .wall { font-size: min(9vw, 4.25rem); line-height: 1.14; letter-spacing: -0.03em; word-spacing: 0.2em; text-wrap: wrap; text-align: left; text-align-last: auto; }
   footer { margin-top: 1rem; }
 }
 @supports (height: 1svh) {
@@ -683,6 +696,7 @@ footer {
   .label.page-title, .skills-head .label.page-title, .now { font-size: 2rem; }
   .label.page-title { margin-bottom: 0.6rem; }
   .skills-head { margin-bottom: 0.7rem; }
+  .skills-inner { max-width: none; }
   .wall { font-size: min(4.2vw, 10vh); line-height: 1.15; letter-spacing: -0.03em; word-spacing: 0.25em; }
   .say { font-size: min(4.6vw, 7.4vh); line-height: 1.5; }
   .next { margin-top: 0.5rem; }
